@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROMMAMMORPG | เข้าสู่โลกพรหมานุสรณ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="stars"></div>
+  <main class="auth-wrap">
+    <section class="hero">
+      <div class="logo">PROMMA<span>MMORPG</span></div>
+      <p class="tagline">โลกเสมือนของชาวพรหมานุสรณ์ ช้อปไอเทม แต่งตัว แล้วออกไปเดินอวดเพื่อน ๆ ทั่วโรงเรียน!</p>
+      <ul class="features">
+        <li>🏫 แผนที่จำลองโรงเรียนพรหมานุสรณ์</li>
+        <li>🛒 ร้านค้าไอเทมโรงเรียน</li>
+        <li>🤝 ตลาดซื้อขายระหว่างนักเรียน</li>
+        <li>💬 แชทและเดินอวดแบบเรียลไทม์</li>
+      </ul>
+    </section>
+
+    <section class="auth-card glass">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">เข้าสู่ระบบ</button>
+        <button class="tab" data-tab="register">สมัครสมาชิก</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>ชื่อผู้ใช้<input name="username" required autocomplete="username"></label>
+        <label>รหัสผ่าน<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary big" type="submit">เข้าสู่โลก PROMMA</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>ชื่อผู้ใช้ (a-z, 0-9, _ ยาว 3-20 ตัว)
+          <input name="username" required pattern="[A-Za-z0-9_]{3,20}" autocomplete="username"></label>
+        <label>ชื่อที่แสดงในเกม<input name="displayName" maxlength="20" placeholder="เช่น น้องพรหม"></label>
+        <label>รหัสผ่าน (6 ตัวขึ้นไป)<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+        <label>ยืนยันรหัสผ่าน<input name="confirm" type="password" minlength="6" required autocomplete="new-password"></label>
+        <button class="btn primary big" type="submit">สร้างตัวละคร</button>
+        <p class="hint">สมาชิกใหม่รับฟรี 1,000 เหรียญ 🪙</p>
+      </form>
+    </section>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
