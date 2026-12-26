@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROMMAMMORPG | แอดมิน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="stars"></div>
+  <header class="topbar glass static">
+    <div class="logo small">PROMMA<span>MMORPG</span> <em class="tag">แอดมิน</em></div>
+    <div class="top-actions">
+      <a class="btn small" href="/game">🎮 กลับเข้าเกม</a>
+      <button class="btn small ghost" id="logoutBtn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <section class="glass panel-card">
+      <h2 id="formTitle">➕ สร้างไอเทมใหม่</h2>
+      <form id="itemForm" class="form two-col">
+        <input type="hidden" name="id">
+        <label>ชื่อไอเทม<input name="name" maxlength="40" required></label>
+        <label>หมวดหมู่<input name="category" list="cats" maxlength="20" value="โรงเรียน"></label>
+        <datalist id="cats">
+          <option>โรงเรียน</option><option>เครื่องเขียน</option><option>กีฬา</option><option>แฟชั่น</option>
+          <option>สัตว์เลี้ยง</option><option>รางวัล</option><option>พิเศษ</option>
+        </datalist>
+        <label>ราคา (เหรียญ)<input name="price" type="number" min="0" max="10000000" required></label>
+        <label>จำนวนในคลัง (-1 = ไม่จำกัด)<input name="stock" type="number" min="-1" value="-1"></label>
+        <label>อีโมจิ (ใช้แทนเมื่อไม่มีรูป)<input name="emoji" maxlength="8" value="🎁"></label>
+        <label>รูปไอเทม (PNG/JPG/GIF/WebP ไม่เกิน 2MB)
+          <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+        <label class="full">คำอธิบาย<textarea name="description" maxlength="200" rows="2"></textarea></label>
+        <div class="full form-foot">
+          <div id="preview"></div>
+          <div class="actions">
+            <button class="btn ghost hidden" type="button" id="cancelEdit">ยกเลิกการแก้ไข</button>
+            <button class="btn primary" type="submit">💾 บันทึกไอเทม</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="glass panel-card">
+      <h2>📦 ไอเทมทั้งหมด</h2>
+      <div class="table-wrap"><table id="itemsTable"></table></div>
+    </section>
+
+    <section class="glass panel-card">
+      <h2>👥 ผู้เล่นทั้งหมด</h2>
+      <div class="table-wrap"><table id="usersTable"></table></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
