@@ -77,6 +77,13 @@ app.get('/game', (req, res) => {
 app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
+app.get('/api/user', (req, res) => {
+    if (req.session && req.session.user) {
+        res.json({ success: true, user: req.session.user });
+    } else {
+        res.status(401).json({ success: false, message: 'ยังไม่ได้เข้าสู่ระบบ' });
+    }
+});
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
