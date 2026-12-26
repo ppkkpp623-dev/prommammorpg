@@ -55,17 +55,15 @@
   <script src="/js/common.js"></script>
   <script src="/js/map-data.js"></script>
   <script src="/js/game.js"></script>
-  <script>   async function checkAuth() {
-       try {
-           const res = await fetch('/api/user');
-           const data = await res.json();
-           if (!data.success) {
-               window.location.href = '/'; // ถ้ายังไม่ล็อกอิน ให้เด้งกลับหน้าแรก
-           }
-       } catch (err) {
-           window.location.href = '/';
-       }
-   }
-   checkAuth();</script>
+  <script><script>
+    // ตรวจสอบว่ามีข้อมูลผู้ใช้ในเครื่องไหม ถ้าไม่มีเด้งกลับหน้าแรกทันที
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+        window.location.href = '/';
+    } else {
+        console.log('เข้าสู่ระบบในนาม:', currentUser.username);
+        // คุณสามารถเอาตัวแปร currentUser.username หรือ currentUser.coins ไปแสดงผลในเกมได้เลยครับ
+    }
+</script></script>
 </body>
 </html>
