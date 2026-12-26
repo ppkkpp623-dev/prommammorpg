@@ -1,5 +1,6 @@
 const express = require('express');
 const session = require('express-session');
+const FileStore = require('session-file-store')(session);
 const path = require('path');
 const fs = require('fs');
 
@@ -21,9 +22,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
+    store: new FileStore({ path: path.join(DATA_DIR, 'sessions') }),
     secret: process.env.SESSION_SECRET || 'prommammo-secret-key',
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: { maxAge: 24 * 60 * 60 * 1000 } // อยู่ได้ 1 วัน
 }));
 
 // API สมัครสมาชิก
@@ -62,8 +65,12 @@ app.post('/api/login', (req, res) => {
         res.status(500).json({ success: false, message: 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์' });
     }
 });
+
 // เส้นทางเปิดหน้าเว็บต่างๆ
 app.get('/game', (req, res) => {
+    if (!req.session.user) {
+        return res.redirect('/');
+    }
     res.sendFile(path.join(__dirname, 'public', 'game.html'));
 });
 
