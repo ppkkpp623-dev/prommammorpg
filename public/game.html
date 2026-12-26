@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>PROMMAMMORPG | โลกพรหมานุสรณ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="game-page">
+  <canvas id="game"></canvas>
+
+  <header class="topbar glass">
+    <div class="logo small">PROMMA<span>MMORPG</span></div>
+    <div class="top-info">
+      <span class="chip" id="onlineChip">🟢 0 ออนไลน์</span>
+      <span class="chip gold" id="coinChip">🪙 0</span>
+      <span class="chip" id="nameChip"></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn small" id="dailyBtn">🎁 รับรางวัลรายวัน</button>
+      <a class="btn small hidden" id="adminLink" href="/admin">⚙️ แอดมิน</a>
+      <button class="btn small ghost" id="logoutBtn">ออก</button>
+    </div>
+  </header>
+
+  <div class="mini-wrap glass">
+    <canvas id="minimap" width="140" height="200"></canvas>
+    <div id="locationTag">📍 -</div>
+  </div>
+
+  <button id="panelToggle" class="btn primary">🎒 เมนู</button>
+  <aside id="panel" class="glass">
+    <div class="tabs">
+      <button class="tab active" data-tab="shop">🛒 ร้านค้า</button>
+      <button class="tab" data-tab="bag">🎒 กระเป๋า</button>
+      <button class="tab" data-tab="market">🤝 ตลาด</button>
+    </div>
+    <div class="panel-body">
+      <div id="tab-shop" class="tab-pane"></div>
+      <div id="tab-bag" class="tab-pane hidden"></div>
+      <div id="tab-market" class="tab-pane hidden"></div>
+    </div>
+  </aside>
+
+  <div id="chatBox" class="glass">
+    <div id="chatLog"></div>
+    <form id="chatForm"><input id="chatInput" maxlength="120" placeholder="กด Enter เพื่อพิมพ์แชท..." autocomplete="off"></form>
+  </div>
+  <div id="help">⌨️ WASD หรือลูกศรเพื่อเดิน • 👆 คลิกหรือแตะแผนที่เพื่อเดินไปตรงนั้น</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/map-data.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>
