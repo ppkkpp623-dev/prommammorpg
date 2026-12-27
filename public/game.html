@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Prommamma RPG</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        #mapCanvas { image-rendering: pixelated; touch-action: none; }
+        .dpad-btn { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    </style>
 </head>
 <body class="bg-gray-950 text-white min-h-screen">
     <div id="loading" class="min-h-screen flex items-center justify-center text-gray-400">กำลังโหลดข้อมูลตัวละคร...</div>
@@ -43,15 +47,45 @@
             </div>
         </section>
 
-        <nav class="grid grid-cols-5 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
-            <button data-tab="adventure" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ผจญภัย</button>
+        <nav class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
+            <button data-tab="map" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">แผนที่</button>
+            <button data-tab="adventure" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ล่าด่วน</button>
             <button data-tab="shop" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ร้านค้า</button>
             <button data-tab="bag" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">กระเป๋า</button>
             <button data-tab="market" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ตลาด</button>
             <button data-tab="rank" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">อันดับ</button>
         </nav>
 
-        <section id="tab-adventure" class="tab-panel space-y-3">
+        <section id="tab-map" class="tab-panel space-y-3">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-2">
+                <canvas id="mapCanvas" width="768" height="512" class="w-full h-auto rounded-lg bg-gray-800"></canvas>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="grid grid-cols-3 gap-2 w-48">
+                    <div></div>
+                    <button class="dpad-btn h-14 bg-gray-800 active:bg-purple-600 rounded-xl text-2xl" data-dx="0" data-dy="-1">▲</button>
+                    <div></div>
+                    <button class="dpad-btn h-14 bg-gray-800 active:bg-purple-600 rounded-xl text-2xl" data-dx="-1" data-dy="0">◀</button>
+                    <div class="h-14 flex items-center justify-center text-xs text-gray-500">เดิน</div>
+                    <button class="dpad-btn h-14 bg-gray-800 active:bg-purple-600 rounded-xl text-2xl" data-dx="1" data-dy="0">▶</button>
+                    <div></div>
+                    <button class="dpad-btn h-14 bg-gray-800 active:bg-purple-600 rounded-xl text-2xl" data-dx="0" data-dy="1">▼</button>
+                    <div></div>
+                </div>
+                <div class="text-xs text-gray-400 space-y-2 flex-1 min-w-[200px]">
+                    <div id="mapStatus" class="text-sm text-white font-semibold"></div>
+                    <div>เดินเข้าห้องเพื่อตามล่ามอนสเตอร์ ห้องที่มืดคือเลเวลยังไม่ถึง</div>
+                    <div>
+                        <span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:#9333ea"></span> ร้านค้า
+                        <span class="inline-block w-3 h-3 rounded-sm align-middle ml-2" style="background:#16a34a"></span> ห้องพยาบาล
+                        <span class="inline-block w-3 h-3 rounded-sm align-middle ml-2" style="background:#d97706"></span> ตลาด
+                    </div>
+                    <div>เดินชนจุดสีเพื่อใช้งาน • คอมพิวเตอร์ใช้ปุ่มลูกศรหรือ W A S D</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-adventure" class="tab-panel hidden space-y-3">
             <div id="areaList" class="grid sm:grid-cols-2 gap-3"></div>
             <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
                 <h3 class="font-bold mb-2">บันทึกการต่อสู้</h3>
@@ -64,6 +98,14 @@
         <section id="tab-rank" class="tab-panel hidden"><div id="rankList" class="bg-gray-900 border border-gray-800 rounded-2xl p-4"></div></section>
     </div>
 
+    <div id="battleModal" class="hidden fixed inset-0 bg-black/70 z-40 items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-2xl p-4 w-full max-w-md">
+            <h3 id="bmTitle" class="font-bold text-lg mb-2">เจอมอนสเตอร์!</h3>
+            <div id="bmLog" class="text-sm space-y-1 max-h-72 overflow-y-auto text-gray-300"></div>
+            <button id="bmClose" onclick="closeBattle()" class="mt-4 w-full py-2 bg-purple-600 rounded-lg font-semibold">เดินต่อ</button>
+        </div>
+    </div>
+
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-sm shadow-lg z-50"></div>
 
     <script>
@@ -72,7 +114,7 @@
         let gameData = { items: {}, areas: {}, marketFee: 0.05 };
         let busy = false;
         let toastTimer = null;
-        let currentTab = 'adventure';
+        let currentTab = 'map';
 
         if (!localStorage.getItem(TOKEN_KEY)) location.replace('/');
 
@@ -142,8 +184,240 @@
             renderAreas();
             renderShop();
             renderBag();
+            drawMap();
         }
 
+        // ===== แผนที่เดินได้ =====
+        // # = กำแพง  . = ทางเดิน  T = ต้นไม้  a/b/c/d = ห้องที่มีมอนสเตอร์  S = ร้านค้า  H = ห้องพยาบาล  M = ตลาด
+        const MAP = [
+            '########################',
+            '#aaaaaa#........#bbbbbb#',
+            '#aaaaaa#..T..T..#bbbbbb#',
+            '#aaaaaa#........#bbbbbb#',
+            '#aaaaaa..........bbbbbb#',
+            '#aaaaaa#...S....#bbbbbb#',
+            '####.###........###.####',
+            '#.........H..M.........#',
+            '#..T..............T....#',
+            '####.###........###.####',
+            '#cccccc#........#dddddd#',
+            '#cccccc#..T..T..#dddddd#',
+            '#cccccc..........dddddd#',
+            '#cccccc#........#dddddd#',
+            '#cccccc#........#dddddd#',
+            '########################'
+        ];
+        const TILE = 32;
+        const START = { x: 11, y: 8 };
+        const NURSE_SPOT = { x: 10, y: 8 };
+        const ZONES = { a: 'classroom', b: 'canteen', c: 'sciencelab', d: 'examhall' };
+        const ZONE_COLOR = { a: '#1e3a5f', b: '#5b3a1a', c: '#14532d', d: '#581c2f' };
+        const ROOM_CENTER = { a: [128, 112], b: [640, 112], c: [128, 400], d: [640, 400] };
+        const NPCS = {
+            S: { name: 'ร้านค้า', color: '#9333ea' },
+            H: { name: 'ห้องพยาบาล', color: '#16a34a' },
+            M: { name: 'ตลาด', color: '#d97706' }
+        };
+        const ENCOUNTER_RATE = 0.15;
+        let modalOpen = false;
+        let holdTimer = null;
+        let lastStep = 0;
+        let lastBattleAt = 0;
+
+        function tileAt(x, y) { return (MAP[y] && MAP[y][x]) || '#'; }
+        function zoneArea(t) { return ZONES[t] ? gameData.areas[ZONES[t]] : null; }
+        function isWalkable(t) { return t === '.' || !!ZONES[t]; }
+        function loadPos() {
+            try {
+                const p = JSON.parse(localStorage.getItem('pm_pos'));
+                if (p && isWalkable(tileAt(p.x, p.y))) return p;
+            } catch {}
+            return { ...START };
+        }
+        function savePos() { localStorage.setItem('pm_pos', JSON.stringify(pos)); }
+        let pos = loadPos();
+
+        function label(ctx, text, x, y, font, color = '#fff') {
+            ctx.font = font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+            ctx.strokeText(text, x, y);
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+        }
+
+        function drawMap() {
+            const cv = $('mapCanvas');
+            if (!cv || !me) return;
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, cv.width, cv.height);
+
+            for (let y = 0; y < MAP.length; y++) {
+                for (let x = 0; x < MAP[y].length; x++) {
+                    const t = MAP[y][x];
+                    const px = x * TILE, py = y * TILE;
+                    const area = zoneArea(t);
+                    ctx.fillStyle = t === '#' ? '#4b5563' : (ZONE_COLOR[t] || '#1f2937');
+                    ctx.fillRect(px, py, TILE, TILE);
+                    if (t !== '#') {
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                        ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
+                    }
+                    if (t === 'T') {
+                        ctx.fillStyle = '#78350f';
+                        ctx.fillRect(px + 14, py + 22, 4, 8);
+                        ctx.fillStyle = '#15803d';
+                        ctx.beginPath(); ctx.arc(px + 16, py + 14, 11, 0, Math.PI * 2); ctx.fill();
+                    }
+                    if (NPCS[t]) {
+                        ctx.fillStyle = NPCS[t].color;
+                        ctx.fillRect(px + 4, py + 4, TILE - 8, TILE - 8);
+                    }
+                    if (area && me.level < area.minLevel) {
+                        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+                        ctx.fillRect(px, py, TILE, TILE);
+                    }
+                }
+            }
+
+            for (const [z, [cx, cy]] of Object.entries(ROOM_CENTER)) {
+                const a = zoneArea(z);
+                if (!a) continue;
+                const locked = me.level < a.minLevel;
+                label(ctx, a.name, cx, cy - 9, 'bold 15px sans-serif');
+                label(ctx, locked ? `ล็อก (Lv.${a.minLevel})` : `Lv.${a.minLevel}+`, cx, cy + 11, '12px sans-serif', locked ? '#f87171' : '#d1d5db');
+            }
+
+            for (let y = 0; y < MAP.length; y++) {
+                for (let x = 0; x < MAP[y].length; x++) {
+                    const npc = NPCS[MAP[y][x]];
+                    if (npc) label(ctx, npc.name, x * TILE + 16, y * TILE - 6, 'bold 11px sans-serif');
+                }
+            }
+
+            const ppx = pos.x * TILE + 16, ppy = pos.y * TILE + 16;
+            ctx.fillStyle = '#a855f7';
+            ctx.beginPath(); ctx.arc(ppx, ppy, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            label(ctx, me.displayname, ppx, ppy - 19, 'bold 11px sans-serif', '#e9d5ff');
+
+            const here = zoneArea(tileAt(pos.x, pos.y));
+            $('mapStatus').textContent = 'ตำแหน่ง: ' + (here ? here.name + ' (ระวังมอนสเตอร์!)' : 'ทางเดิน (ปลอดภัย)');
+        }
+
+        function interact(t) {
+            if (t === 'S') showTab('shop');
+            else if (t === 'M') showTab('market');
+            else if (t === 'H') act('/api/rest');
+        }
+
+        // คืนค่า true = เดินต่อได้ (ใช้ตอนกดค้าง)
+        function step(dx, dy) {
+            if (!me || modalOpen || busy) return false;
+            const nx = pos.x + dx, ny = pos.y + dy;
+            const t = tileAt(nx, ny);
+            if (NPCS[t]) { interact(t); return false; }
+            if (!isWalkable(t)) return true;
+            const area = zoneArea(t);
+            if (area && me.level < area.minLevel) {
+                toast(`${area.name} ต้องเลเวล ${area.minLevel} ขึ้นไป`, false);
+                return false;
+            }
+            pos = { x: nx, y: ny };
+            savePos();
+            drawMap();
+            if (area && Date.now() - lastBattleAt > 2000 && Math.random() < ENCOUNTER_RATE) {
+                encounter(ZONES[t]);
+                return false;
+            }
+            return true;
+        }
+
+        function openBattle() {
+            modalOpen = true;
+            $('bmTitle').textContent = 'เจอมอนสเตอร์!';
+            $('bmLog').innerHTML = '<div class="text-gray-400">กำลังต่อสู้...</div>';
+            $('bmClose').disabled = true;
+            $('bmClose').classList.add('opacity-40');
+            $('battleModal').classList.remove('hidden');
+            $('battleModal').classList.add('flex');
+        }
+
+        function closeBattle() {
+            modalOpen = false;
+            $('battleModal').classList.add('hidden');
+            $('battleModal').classList.remove('flex');
+            drawMap();
+        }
+
+        async function encounter(areaId) {
+            if (me.hp <= Math.floor(me.maxHp * 0.1)) {
+                toast('HP ต่ำเกินไป ไปห้องพยาบาลหรือใช้ยาก่อน', false);
+                return;
+            }
+            stopHold();
+            lastBattleAt = Date.now();
+            openBattle();
+            busy = true;
+            const data = await api('/api/battle', { area: areaId });
+            busy = false;
+            if (data.user) { me = data.user; render(); }
+            if (!data.success) {
+                closeBattle();
+                toast(data.message || 'เกิดข้อผิดพลาด', false);
+                return;
+            }
+            const color = { win: 'text-green-400', lose: 'text-red-400', draw: 'text-yellow-400' }[data.result];
+            const lines = data.log.slice();
+            if (data.result === 'lose') {
+                pos = { ...NURSE_SPOT };
+                savePos();
+                lines.push('คุณถูกพากลับมาที่ห้องพยาบาล');
+            }
+            $('bmTitle').textContent = { win: 'ชนะ!', lose: 'พ่ายแพ้...', draw: 'เสมอ' }[data.result] || 'จบการต่อสู้';
+            $('bmLog').innerHTML = lines.map((line, i) =>
+                `<div class="${i >= data.log.length - 1 ? color + ' font-semibold' : ''}">${esc(line)}</div>`).join('');
+            $('bmLog').scrollTop = $('bmLog').scrollHeight;
+            $('bmClose').disabled = false;
+            $('bmClose').classList.remove('opacity-40');
+            drawMap();
+        }
+
+        function startHold(dx, dy) {
+            stopHold();
+            if (!step(dx, dy)) return;
+            holdTimer = setInterval(() => { if (!step(dx, dy)) stopHold(); }, 170);
+        }
+        function stopHold() { clearInterval(holdTimer); holdTimer = null; }
+
+        document.querySelectorAll('.dpad-btn').forEach(b => {
+            b.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(Number(b.dataset.dx), Number(b.dataset.dy)); });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stopHold));
+            b.addEventListener('contextmenu', (e) => e.preventDefault());
+        });
+
+        const KEYS = {
+            ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+            w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]
+        };
+        document.addEventListener('keydown', (e) => {
+            if (modalOpen) {
+                if ((e.key === 'Enter' || e.key === ' ') && !$('bmClose').disabled) { e.preventDefault(); closeBattle(); }
+                return;
+            }
+            if (currentTab !== 'map' || e.target.tagName === 'INPUT') return;
+            const d = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+            if (!d) return;
+            e.preventDefault();
+            if (Date.now() - lastStep < 120) return;
+            lastStep = Date.now();
+            step(d[0], d[1]);
+        });
+
+        // ===== ล่าด่วน =====
         function renderAreas() {
             $('areaList').innerHTML = Object.entries(gameData.areas).map(([id, a]) => {
                 const locked = me.level < a.minLevel;
@@ -158,12 +432,14 @@
         async function fight(area) {
             const data = await act('/api/battle', { area });
             if (data && data.log) {
+                lastBattleAt = Date.now();
                 const color = { win: 'text-green-400', lose: 'text-red-400', draw: 'text-yellow-400' }[data.result];
                 $('battleLog').innerHTML = data.log.map((line, i) =>
                     `<div class="${i === data.log.length - 1 ? color + ' font-semibold' : ''}">${esc(line)}</div>`).join('');
             }
         }
 
+        // ===== ร้านค้า =====
         function renderShop() {
             const list = Object.entries(gameData.items)
                 .filter(([, it]) => it.inShop !== false)
@@ -180,6 +456,7 @@
             }).join('');
         }
 
+        // ===== กระเป๋า =====
         function renderBag() {
             let html = '<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-2"><div class="font-bold">กำลังสวมใส่</div>';
             for (const slot of ['weapon', 'armor']) {
@@ -292,11 +569,13 @@
 
         async function showTab(tab) {
             currentTab = tab;
+            stopHold();
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
             document.querySelectorAll('.tab-btn').forEach(b => {
                 b.classList.toggle('bg-purple-600', b.dataset.tab === tab);
                 b.classList.toggle('text-gray-400', b.dataset.tab !== tab);
             });
+            if (tab === 'map') drawMap();
             if (tab === 'shop' || tab === 'bag' || tab === 'market') await refreshGameData();
             if (tab === 'market') loadMarket();
             if (tab === 'rank') loadRank();
@@ -321,7 +600,7 @@
             $('loading').classList.add('hidden');
             $('app').classList.remove('hidden');
             render();
-            showTab('adventure');
+            showTab('map');
         }
         init();
     </script>
