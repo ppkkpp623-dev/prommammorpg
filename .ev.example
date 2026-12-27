@@ -1,7 +1,14 @@
-# คัดลอกไฟล์นี้เป็น .env แล้วใส่ค่าจริง (ห้ามอัปโหลด .env ขึ้น GitHub)
+# ตัวอย่างค่าที่ต้องตั้ง (ไฟล์นี้เป็นตัวอย่างเท่านั้น ห้ามใส่รหัสจริง)
+# บน Railway ให้ไปตั้งค่าในแท็บ Variables แทน
+
+# พอร์ตของเซิร์ฟเวอร์ (Railway ตั้งให้เอง ไม่ต้องใส่)
 PORT=3000
-NODE_ENV=development
-SESSION_SECRET=ใส่ข้อความสุ่มยาวๆ-ตรงนี้
-ADMIN_USERNAME=Adminpb01
-ADMIN_PASSWORD=
+
+# โฟลเดอร์เก็บข้อมูลผู้เล่น (บน Railway ใช้ /data คู่กับ Volume)
 DATA_DIR=./data
+
+# คีย์ลับสำหรับเข้ารหัส Token (ตั้งเป็นตัวอักษรสุ่มยาว ๆ)
+SECRET_KEY=change-this-to-a-long-random-string
+
+# ชื่อผู้ใช้ที่จะได้สิทธิ์แอดมิน
+ADMIN_USERNAME=admin
