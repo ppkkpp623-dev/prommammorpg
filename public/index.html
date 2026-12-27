@@ -3,120 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prommamma RPG - เข้าสู่ระบบ / สมัครสมาชิก</title>
+    <title>Prommamma RPG - เข้าสู่ระบบ</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-950 text-white min-h-screen flex items-center justify-center p-4">
     <div class="bg-gray-900 border border-gray-800 p-8 rounded-2xl w-full max-w-md shadow-2xl">
-        <h1 class="text-3xl font-bold text-center mb-6 bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">Prommamma RPG</h1>
-        
-        <!-- Tabs -->
+        <h1 class="text-3xl font-bold text-center mb-1 bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">Prommamma RPG</h1>
+        <p class="text-center text-gray-400 text-sm mb-6">ผจญภัย ล่ามอนสเตอร์ เก็บเลเวล</p>
+
         <div class="flex mb-6 bg-gray-800 p-1 rounded-xl">
-            <button id="loginTab" onclick="switchTab('login')" class="flex-1 py-2 text-center rounded-lg font-semibold transition bg-purple-600">เข้าสู่ระบบ</button>
-            <button id="registerTab" onclick="switchTab('register')" class="flex-1 py-2 text-center rounded-lg font-semibold transition text-gray-400">สมัครสมาชิก</button>
+            <button id="loginTab" onclick="switchTab('login')" class="flex-1 py-2 rounded-lg font-semibold transition bg-purple-600">เข้าสู่ระบบ</button>
+            <button id="registerTab" onclick="switchTab('register')" class="flex-1 py-2 rounded-lg font-semibold transition text-gray-400">สมัครสมาชิก</button>
         </div>
 
-        <!-- Login Form -->
         <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
             <div>
                 <label class="block text-sm text-gray-400 mb-1">ชื่อผู้ใช้</label>
-                <input type="text" id="loginUser" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                <input type="text" id="loginUser" required autocomplete="username" autocapitalize="off" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
             </div>
             <div>
                 <label class="block text-sm text-gray-400 mb-1">รหัสผ่าน</label>
-                <input type="password" id="loginPass" required class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                <input type="password" id="loginPass" required autocomplete="current-password" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
             </div>
-            <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg font-bold hover:opacity-95 transition">เข้าสู่ระบบ</button>
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg font-bold transition">เข้าสู่ระบบ</button>
         </form>
 
-        <!-- Register Form -->
         <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
             <div>
-                <label class="block text-sm text-gray-400 mb-1">ชื่อผู้ใช้ (ภาษาอังกฤษ/ตัวเลข 3-20 ตัว)</label>
-                <input type="text" id="regUser" required pattern="[a-zA-Z0-9_]{3,20}" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500" placeholder="เช่น player01">
+                <label class="block text-sm text-gray-400 mb-1">ชื่อผู้ใช้ (อังกฤษ/ตัวเลข/_ 3-20 ตัว)</label>
+                <input type="text" id="regUser" required pattern="[a-zA-Z0-9_]{3,20}" autocapitalize="off" placeholder="เช่น player01" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
             </div>
             <div>
-                <label class="block text-sm text-gray-400 mb-1">ชื่อที่แสดงในเกม</label>
-                <input type="text" id="regDisplay" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500" placeholder="ชื่อเท่ๆ ในเกม">
+                <label class="block text-sm text-gray-400 mb-1">ชื่อที่แสดงในเกม (ไม่เกิน 20 ตัว)</label>
+                <input type="text" id="regDisplay" maxlength="20" placeholder="ชื่อเท่ ๆ ในเกม" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
             </div>
             <div>
                 <label class="block text-sm text-gray-400 mb-1">รหัสผ่าน (6 ตัวขึ้นไป)</label>
-                <input type="password" id="regPass" required minlength="6" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                <input type="password" id="regPass" required minlength="6" autocomplete="new-password" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
             </div>
-            <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg font-bold hover:opacity-95 transition">สร้างตัวละคร</button>
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg font-bold transition">สร้างตัวละคร</button>
         </form>
 
-        <div id="errorMsg" class="mt-4 text-center text-red-400 text-sm"></div>
+        <div id="msg" class="mt-4 text-center text-sm min-h-[1.25rem]"></div>
     </div>
 
     <script>
-        function switchTab(tab) {
-            const loginForm = document.getElementById('loginForm');
-            const regForm = document.getElementById('registerForm');
-            const loginTab = document.getElementById('loginTab');
-            const regTab = document.getElementById('registerTab');
-            const errorMsg = document.getElementById('errorMsg');
-            errorMsg.innerText = '';
+        const TOKEN_KEY = 'pm_token';
+        localStorage.removeItem('currentUser'); // ล้างข้อมูลระบบเก่า
 
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                regForm.classList.add('hidden');
-                loginTab.className = 'flex-1 py-2 text-center rounded-lg font-semibold transition bg-purple-600';
-                regTab.className = 'flex-1 py-2 text-center rounded-lg font-semibold transition text-gray-400';
-            } else {
-                loginForm.classList.add('hidden');
-                regForm.classList.remove('hidden');
-                regTab.className = 'flex-1 py-2 text-center rounded-lg font-semibold transition bg-purple-600';
-                loginTab.className = 'flex-1 py-2 text-center rounded-lg font-semibold transition text-gray-400';
+        function showMsg(text, ok = false) {
+            const el = document.getElementById('msg');
+            el.textContent = text;
+            el.className = 'mt-4 text-center text-sm min-h-[1.25rem] ' + (ok ? 'text-green-400' : 'text-red-400');
+        }
+
+        function switchTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+            document.getElementById('loginTab').className = 'flex-1 py-2 rounded-lg font-semibold transition ' + (isLogin ? 'bg-purple-600' : 'text-gray-400');
+            document.getElementById('registerTab').className = 'flex-1 py-2 rounded-lg font-semibold transition ' + (!isLogin ? 'bg-purple-600' : 'text-gray-400');
+            showMsg('');
+        }
+
+        async function post(url, body) {
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                return await res.json();
+            } catch {
+                return { success: false, message: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง' };
             }
+        }
+
+        function setLoading(form, loading) {
+            const btn = form.querySelector('button[type=submit]');
+            btn.disabled = loading;
+            btn.classList.toggle('opacity-50', loading);
+        }
+
+        function enterGame(data) {
+            localStorage.setItem(TOKEN_KEY, data.token);
+            showMsg('สำเร็จ! กำลังเข้าเกม...', true);
+            location.href = '/game';
         }
 
         async function handleLogin(e) {
             e.preventDefault();
-            const username = document.getElementById('loginUser').value;
-            const password = document.getElementById('loginPass').value;
-            const errorMsg = document.getElementById('errorMsg');
-
-            try {
-                const res = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    window.location.href = '/game';
-                } else {
-                    errorMsg.innerText = data.message;
-                }
-            } catch (err) {
-                errorMsg.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
-            }
+            setLoading(e.target, true);
+            const data = await post('/api/login', {
+                username: document.getElementById('loginUser').value.trim(),
+                password: document.getElementById('loginPass').value
+            });
+            setLoading(e.target, false);
+            data.success ? enterGame(data) : showMsg(data.message || 'เกิดข้อผิดพลาด');
         }
 
         async function handleRegister(e) {
             e.preventDefault();
-            const username = document.getElementById('regUser').value;
-            const displayname = document.getElementById('regDisplay').value;
-            const password = document.getElementById('regPass').value;
-            const errorMsg = document.getElementById('errorMsg');
-
-            try {
-                const res = await fetch('/api/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, displayname, password })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    window.location.href = '/game';
-                } else {
-                    errorMsg.innerText = data.message;
-                }
-            } catch (err) {
-                errorMsg.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
-            }
+            setLoading(e.target, true);
+            const data = await post('/api/register', {
+                username: document.getElementById('regUser').value.trim(),
+                displayname: document.getElementById('regDisplay').value.trim(),
+                password: document.getElementById('regPass').value
+            });
+            setLoading(e.target, false);
+            data.success ? enterGame(data) : showMsg(data.message || 'เกิดข้อผิดพลาด');
         }
+
+        // ถ้าเคยล็อกอินไว้แล้ว และ token ยังใช้ได้ -> เข้าเกมเลย
+        (async () => {
+            const token = localStorage.getItem(TOKEN_KEY);
+            if (!token) return;
+            try {
+                const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+                if (res.ok) location.replace('/game');
+                else localStorage.removeItem(TOKEN_KEY);
+            } catch {}
+        })();
     </script>
 </body>
 </html>
