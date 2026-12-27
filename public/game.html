@@ -3,34 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Prommamma RPG - Forest Adventure</title>
+    <title>โรงเรียนพรหมานุสรณ์ - RPG Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { touch-action: none; overflow: hidden; user-select: none; background: #050b07; font-family: system-ui, sans-serif; }
+        body { touch-action: none; overflow: hidden; user-select: none; background: #0f172a; font-family: system-ui, sans-serif; }
         canvas { image-rendering: pixelated; }
     </style>
 </head>
 <body class="text-white h-screen flex flex-col justify-between p-3 select-none">
-    <div id="loading" class="fixed inset-0 bg-gray-950 flex items-center justify-center text-emerald-400 font-bold text-lg z-50">กำลังเข้าสู่ผืนป่าโบราณ...</div>
+    <div id="loading" class="fixed inset-0 bg-slate-950 flex items-center justify-center text-amber-400 font-bold text-lg z-50">กำลังโหลดโรงเรียนพรหมานุสรณ์...</div>
 
     <!-- Header -->
-    <header class="bg-gray-900/90 border border-emerald-900/50 backdrop-blur-md rounded-2xl p-3 flex justify-between items-center z-10 shadow-xl">
+    <header class="bg-slate-900/90 border border-slate-800 backdrop-blur-md rounded-2xl p-3 flex justify-between items-center z-10 shadow-xl">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center font-bold text-emerald-400">🌲</div>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center font-bold text-amber-400">🏫</div>
             <div>
-                <div id="pName" class="font-bold text-emerald-300">ฮีโร่</div>
+                <div id="pName" class="font-bold text-amber-300">นักเรียน</div>
                 <div class="text-xs text-gray-400">Lv.<span id="pLevel">1</span> • 🪙 <span id="pGold" class="text-yellow-400 font-semibold">100</span></div>
             </div>
         </div>
         <div class="w-44 space-y-1">
             <div class="flex justify-between text-xs font-semibold"><span class="text-red-400">HP</span><span id="hpText">100/100</span></div>
-            <div class="h-2.5 bg-gray-800 rounded-full overflow-hidden border border-gray-700"><div id="hpBar" class="h-full bg-gradient-to-r from-red-600 to-emerald-500 w-full transition-all duration-300"></div></div>
+            <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700"><div id="hpBar" class="h-full bg-gradient-to-r from-red-600 to-amber-500 w-full transition-all duration-300"></div></div>
         </div>
-        <button onclick="logout()" class="px-3 py-1.5 bg-gray-800/80 hover:bg-gray-700 border border-gray-700 rounded-xl text-xs font-semibold">ออก</button>
+        <button onclick="logout()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold">ออก</button>
     </header>
 
-    <!-- Canvas World (Forest & Roaming Monsters) -->
-    <div class="relative flex-1 my-2 bg-gradient-to-b from-gray-900 to-emerald-950/40 rounded-2xl border border-emerald-900/40 overflow-hidden flex items-center justify-center shadow-inner">
+    <!-- Canvas World (School Map layout matching Phrommanusorn School with roaming monkeys & dogs) -->
+    <div class="relative flex-1 my-2 bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex items-center justify-center shadow-inner">
         <canvas id="gameCanvas" width="900" height="520" class="w-full h-full object-cover"></canvas>
         
         <!-- Action Skills Panel -->
@@ -41,40 +41,40 @@
         </div>
 
         <!-- Status Pill -->
-        <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md border border-emerald-500/20 px-3 py-1.5 rounded-xl text-xs z-10 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="mapStatus" class="text-emerald-300 font-medium">เดินสำรวจป่า • เข้าใกล้เพื่อสู้</span>
+        <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md border border-amber-500/20 px-3 py-1.5 rounded-xl text-xs z-10 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="mapStatus" class="text-amber-300 font-medium">โรงเรียนพรหมานุสรณ์ • ระวังลิงและหมาเจ้าถิ่น!</span>
         </div>
     </div>
 
     <!-- Joystick & Navigation -->
     <div class="grid grid-cols-2 gap-3 z-10">
         <!-- Virtual Joystick -->
-        <div id="joystickZone" class="relative h-32 bg-gray-900/80 border border-emerald-900/30 rounded-2xl flex items-center justify-center">
-            <div class="text-xs text-gray-500 absolute select-none tracking-wider">ลากเพื่อเดินในป่า</div>
-            <div id="stickBase" class="absolute w-24 h-24 rounded-full border border-emerald-500/20 bg-emerald-950/40 hidden"></div>
-            <div id="stickThumb" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-lg shadow-emerald-900/50 hidden"></div>
+        <div id="joystickZone" class="relative h-32 bg-slate-900/80 border border-slate-800 rounded-2xl flex items-center justify-center">
+            <div class="text-xs text-gray-500 absolute select-none tracking-wider">ลากเพื่อเดินในโรงเรียน</div>
+            <div id="stickBase" class="absolute w-24 h-24 rounded-full border border-amber-500/20 bg-amber-950/40 hidden"></div>
+            <div id="stickThumb" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 shadow-lg shadow-amber-900/50 hidden"></div>
         </div>
 
         <!-- Menu Buttons -->
         <div class="grid grid-cols-2 gap-2">
-            <button onclick="openModal('shop')" class="bg-gray-900/90 hover:bg-gray-800 border border-gray-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🛒 ร้านค้า</button>
-            <button onclick="openModal('bag')" class="bg-gray-900/90 hover:bg-gray-800 border border-gray-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🎒 กระเป๋า</button>
-            <button onclick="openModal('rank')" class="bg-gray-900/90 hover:bg-gray-800 border border-gray-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🏆 อันดับ</button>
-            <button onclick="act('/api/rest')" class="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/50 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">⛺ พักผ่อน</button>
+            <button onclick="openModal('shop')" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🛒 ร้านค้า</button>
+            <button onclick="openModal('bag')" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🎒 กระเป๋า</button>
+            <button onclick="openModal('rank')" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-800 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🏆 อันดับ</button>
+            <button onclick="act('/api/rest')" class="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800/50 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-1.5">🏥 ห้องพยาบาล</button>
         </div>
     </div>
 
     <!-- Modal Box -->
     <div id="gameModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="bg-gray-900 border border-emerald-900/60 rounded-3xl p-5 w-full max-w-lg max-h-[80vh] overflow-y-auto space-y-4 shadow-2xl">
-            <div class="flex justify-between items-center"><h2 id="modalTitle" class="text-lg font-bold text-emerald-400"></h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white">✕</button></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 w-full max-w-lg max-h-[80vh] overflow-y-auto space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center"><h2 id="modalTitle" class="text-lg font-bold text-amber-400"></h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-gray-400 hover:text-white">✕</button></div>
             <div id="modalBody" class="space-y-3 text-sm"></div>
         </div>
     </div>
 
     <script>
-        // ปิดการคลิกขวาและปุ่มตรวจสอบ (F12)
+        // บล็อกคลิกขวาและ F12
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.addEventListener('keydown', e => {
             if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key)) || (e.ctrlKey && e.key === 'U')) {
@@ -114,80 +114,80 @@
             $('hpBar').style.width = `${(me.hp / me.maxHp) * 100}%`;
         }
 
-        // ===== Forest Engine & Roaming Monsters =====
+        // ===== School Map Engine (Phrommanusorn School with Monkeys & Dogs) =====
         const canvas = $('gameCanvas');
         const ctx = canvas.getContext('2d');
 
         let player = { x: 450, y: 260, speed: 3.2 };
         let joyVector = { x: 0, y: 0 };
 
-        // สร้างโซนป่าและมอนสเตอร์ที่เดินไปมาบนแผนที่จริง
+        // โซนสถานที่ตามแผนที่โรงเรียน
         const ZONES = [
-            { id: 'forest_edge', name: 'ป่าชายขอบ (Lv.1)', x: 60, y: 60, w: 350, h: 180, color: '#064e3b' },
-            { id: 'deep_woods', name: 'ป่าลึกทึบ (Lv.5)', x: 490, y: 60, w: 350, h: 180, color: '#14532d' },
-            { id: 'ancient_forest', name: 'ป่าโบราณ (Lv.10)', x: 60, y: 280, w: 350, h: 180, color: '#065f46' },
-            { id: 'dragon_lair', name: 'หุบเขามังกร (Lv.18)', x: 490, y: 280, w: 350, h: 180, color: '#7f1d1d' }
+            { id: 'gate', name: 'ประตูโรงเรียน (Lv.1)', x: 50, y: 50, w: 360, h: 190, color: '#1e293b' },
+            { id: 'canteen', name: 'โรงอาหาร (Lv.5)', x: 490, y: 50, w: 360, h: 190, color: '#334155' },
+            { id: 'field', name: 'สนามฟุตบอล (Lv.10)', x: 50, y: 280, w: 360, h: 190, color: '#064e3b' },
+            { id: 'auditorium', name: 'อาคารอเนกประสงค์ (Lv.18)', x: 490, y: 280, w: 360, h: 190, color: '#7f1d1d' }
         ];
 
-        // มอนสเตอร์ที่เดิน roaming บนแผนที่
+        // มอนสเตอร์ลิงและหมาเดินไปมาบนแผนที่
         let monsters = [
-            { name: 'สไลม์ป่า', x: 200, y: 150, dx: 0.8, dy: 0.5, zone: 'forest_edge', color: '#34d399' },
-            { name: 'หมาป่า', x: 300, y: 100, dx: -1, dy: 0.8, zone: 'forest_edge', color: '#fbbf24' },
-            { name: 'ก็อบลิน', x: 650, y: 150, dx: 0.7, dy: -0.7, zone: 'deep_woods', color: '#a3e635' },
-            { name: 'ออร์ค', x: 200, y: 380, dx: -0.6, dy: -0.6, zone: 'ancient_forest', color: '#f87171' },
-            { name: 'มังกรพงไพร', x: 680, y: 380, dx: 0.5, dy: 0.5, zone: 'dragon_lair', color: '#ef4444' }
+            { name: '🐶 หมาหน้าโรงเรียน', x: 150, y: 120, dx: 0.8, dy: 0.5, zone: 'gate', color: '#fbbf24' },
+            { name: '🐵 ลิงซน', x: 280, y: 160, dx: -0.9, dy: 0.7, zone: 'gate', color: '#d97706' },
+            { name: '🐵 ลิงแย่งข้าว', x: 600, y: 130, dx: 0.7, dy: -0.6, zone: 'canteen', color: '#b45309' },
+            { name: '🐶 หมาไล่บอล', x: 200, y: 380, dx: -0.7, dy: -0.5, zone: 'field', color: '#f59e0b' },
+            { name: '🐒 ราชาลิงเผือก', x: 670, y: 380, dx: 0.5, dy: 0.5, zone: 'auditorium', color: '#ef4444' }
         ];
 
-        function drawForest() {
-            ctx.fillStyle = '#061a0e';
+        function drawMap() {
+            ctx.fillStyle = '#090d16';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // วาดเขตโซนป่า
+            // วาดอาคารและโซนโรงเรียน
             ZONES.forEach(z => {
                 ctx.fillStyle = z.color;
                 ctx.fillRect(z.x, z.y, z.w, z.h);
-                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.strokeStyle = 'rgba(255,255,255,0.15)';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(z.x, z.y, z.w, z.h);
 
-                ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                ctx.font = 'bold 12px sans-serif';
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 13px sans-serif';
                 ctx.fillText(z.name, z.x + 15, z.y + 25);
             });
 
-            // อัปเดตและวาดมอนสเตอร์
+            // อัปเดตและวาดมอนสเตอร์ (ลิงและหมา)
             monsters.forEach(m => {
                 m.x += m.dx;
                 m.y += m.dy;
-                // วนกลับขอบโซน
                 const z = ZONES.find(zone => zone.id === m.zone);
-                if (m.x < z.x + 20 || m.x > z.x + z.w - 20) m.dx *= -1;
-                if (m.y < z.y + 30 || m.y > z.y + z.h - 20) m.dy *= -1;
+                if (m.x < z.x + 25 || m.x > z.x + z.w - 25) m.dx *= -1;
+                if (m.y < z.y + 35 || m.y > z.y + z.h - 25) m.dy *= -1;
 
                 // เงา
-                ctx.fillStyle = 'rgba(0,0,0,0.4)';
-                ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.beginPath(); ctx.ellipse(m.x, m.y + 10, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
                 // ตัวมอนสเตอร์
                 ctx.fillStyle = m.color;
-                ctx.beginPath(); ctx.arc(m.x, m.y, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(m.x, m.y, 14, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 
                 ctx.fillStyle = '#fff';
-                ctx.font = '10px sans-serif';
+                ctx.font = '11px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(m.name, m.x, m.y - 16);
+                ctx.fillText(m.name, m.x, m.y - 18);
             });
 
             // วาดตัวละครผู้เล่น
-            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
             ctx.beginPath(); ctx.ellipse(player.x, player.y + 12, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
 
-            ctx.fillStyle = '#34d399';
+            ctx.fillStyle = '#f59e0b';
             ctx.beginPath(); ctx.arc(player.x, player.y, 14, 0, Math.PI * 2); ctx.fill();
             ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
             ctx.fillText(me.displayname, player.x, player.y - 20);
         }
 
@@ -195,22 +195,21 @@
             if (joyVector.x !== 0 || joyVector.y !== 0) {
                 player.x += joyVector.x * player.speed;
                 player.y += joyVector.y * player.speed;
-                player.x = Math.max(25, Math.min(canvas.width - 25, player.x));
-                player.y = Math.max(25, Math.min(canvas.height - 25, player.y));
+                player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
+                player.y = Math.max(30, Math.min(canvas.height - 30, player.y));
 
-                // เช็คว่าอยู่ใกล้ซอมบี้/มอนสเตอร์ตัวไหนไหม
-                let activeMonster = monsters.find(m => Math.hypot(m.x - player.x, m.y - player.y) < 50);
+                let activeMonster = monsters.find(m => Math.hypot(m.x - player.x, m.y - player.y) < 55);
                 if (activeMonster) {
-                    $('mapStatus').innerHTML = `⚠️ พบ <span class="text-red-400 font-bold">${activeMonster.name}</span>! กดปุ่มโจมตีเพื่อเริ่มสู้`;
+                    $('mapStatus').innerHTML = `⚠️ พบ <span class="text-red-400 font-bold">${activeMonster.name}</span>! กดปุ่มโจมตีเพื่อต่อสู้`;
                 } else {
-                    $('mapStatus').textContent = 'เดินสำรวจป่า • เข้าใกล้เพื่อสู้';
+                    $('mapStatus').textContent = 'โรงเรียนพรหมานุสรณ์ • ระวังลิงและหมาเจ้าถิ่น!';
                 }
             }
         }
 
         function gameLoop() {
             updatePlayer();
-            drawForest();
+            drawMap();
             requestAnimationFrame(gameLoop);
         }
 
@@ -246,18 +245,17 @@
         function resetJoy() { touchId = null; joyVector = { x: 0, y: 0 }; base.classList.add('hidden'); thumb.classList.add('hidden'); }
         zone.addEventListener('pointerup', resetJoy); zone.addEventListener('pointercancel', resetJoy);
 
-        // ===== Action & Combat =====
+        // ===== Combat =====
         async function useSkill(skill) {
-            // หามอนสเตอร์ที่อยู่ใกล้ที่สุดในระยะ 70 พิกเซล
-            let targetMonster = monsters.find(m => Math.hypot(m.x - player.x, m.y - player.y) < 70);
+            let targetMonster = monsters.find(m => Math.hypot(m.x - player.x, m.y - player.y) < 75);
             if (!targetMonster) {
-                alert('ต้องเดินเข้าไปใกล้ตัวมอนสเตอร์ในป่าก่อนจึงจะโจมตีได้!');
+                alert('เดินเข้าไปใกล้ลิงหรือหมาในโรงเรียนก่อนจึงจะโจมตีได้!');
                 return;
             }
 
             const area = gameData.areas[targetMonster.zone];
             if (me.level < area.minLevel) {
-                alert(`เลเวลของคุณยังไม่ถึงขั้นต่ำของเขตนี้ (${area.minLevel})`);
+                alert(`เลเวลของคุณยังไม่ถึงเขตนี้ (${area.minLevel})`);
                 return;
             }
 
@@ -267,11 +265,11 @@
             me = data.user;
             updateUI();
 
-            let html = `<div class="space-y-1 text-xs max-h-60 overflow-y-auto bg-gray-950 p-3 rounded-2xl border border-gray-800">`;
+            let html = `<div class="space-y-1 text-xs max-h-60 overflow-y-auto bg-slate-950 p-3 rounded-2xl border border-slate-800">`;
             data.log.forEach(l => html += `<div>${esc(l)}</div>`);
-            html += `</div><button onclick="closeModal()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-semibold">ลุยต่อ</button>`;
+            html += `</div><button onclick="closeModal()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 rounded-xl font-semibold">ลุยต่อ</button>`;
             
-            $('modalTitle').textContent = data.result === 'win' ? '🎉 ชนะการต่อสู้!' : '💀 พ่ายแพ้หนีรอด!';
+            $('modalTitle').textContent = data.result === 'win' ? '🎉 ชนะการต่อสู้!' : '💀 พ่ายแพ้หนีเข้าห้องพยาบาล!';
             $('modalBody').innerHTML = html;
             $('gameModal').classList.remove('hidden');
         }
@@ -283,27 +281,27 @@
             $('gameModal').classList.remove('hidden');
             
             if (type === 'shop') {
-                $('modalTitle').textContent = 'ร้านค้าอุปกรณ์ป่า';
+                $('modalTitle').textContent = 'ร้านค้าสหกรณ์โรงเรียน';
                 let html = '<div class="grid grid-cols-2 gap-2">';
                 Object.entries(gameData.items).filter(([,it]) => it.inShop !== false).forEach(([id, it]) => {
-                    html += `<div class="bg-gray-800/80 p-3 rounded-2xl border border-gray-700/50 space-y-1">
-                        <div class="font-bold text-emerald-300">${esc(it.name)}</div>
+                    html += `<div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/50 space-y-1">
+                        <div class="font-bold text-amber-300">${esc(it.name)}</div>
                         <div class="text-xs text-yellow-400 font-semibold">${it.price} ทอง</div>
-                        <button onclick="act('/api/shop/buy', {itemId:'${id}'})" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-semibold">ซื้อ</button>
+                        <button onclick="act('/api/shop/buy', {itemId:'${id}'})" class="w-full py-1.5 bg-amber-600 hover:bg-amber-500 rounded-xl text-xs font-semibold">ซื้อ</button>
                     </div>`;
                 });
                 html += '</div>';
                 $('modalBody').innerHTML = html;
             } else if (type === 'bag') {
-                $('modalTitle').textContent = 'กระเป๋าไอเทม';
+                $('modalTitle').textContent = 'กระเป๋านักเรียน';
                 let html = `<div class="text-xs mb-2 text-gray-400">อาวุธ: ${itemName(me.equipment.weapon)} | เกราะ: ${itemName(me.equipment.armor)}</div>`;
                 const entries = Object.entries(me.inventory).filter(([,n]) => n > 0);
                 if (entries.length === 0) html += '<div class="text-gray-400 text-center py-6">กระเป๋าว่างเปล่า</div>';
                 entries.forEach(([id, n]) => {
                     const it = gameData.items[id];
                     if (!it) return;
-                    html += `<div class="bg-gray-800/80 p-3 rounded-2xl border border-gray-700/50 flex justify-between items-center text-xs">
-                        <div><b class="text-emerald-300">${esc(it.name)}</b> x${n}</div>
+                    html += `<div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/50 flex justify-between items-center text-xs">
+                        <div><b class="text-amber-300">${esc(it.name)}</b> x${n}</div>
                         <div class="space-x-1">
                             ${it.type === 'potion' ? `<button onclick="act('/api/item/use', {itemId:'${id}'})" class="px-3 py-1.5 bg-emerald-600 rounded-xl font-semibold">ใช้</button>` : `<button onclick="act('/api/item/equip', {itemId:'${id}'})" class="px-3 py-1.5 bg-blue-600 rounded-xl font-semibold">สวม</button>`}
                         </div>
@@ -311,10 +309,10 @@
                 });
                 $('modalBody').innerHTML = html;
             } else if (type === 'rank') {
-                $('modalTitle').textContent = 'จัดอันดับนักผจญภัย';
+                $('modalTitle').textContent = 'กระดานผู้นำโรงเรียน';
                 const res = await api('/api/leaderboard');
-                let html = '<table class="w-full text-xs"><thead><tr class="text-gray-400 text-left border-b border-gray-800"><th class="pb-2">#</th><th class="pb-2">ชื่อ</th><th class="pb-2">เลเวล</th><th class="pb-2">ชนะ</th></tr></thead><tbody>';
-                res.list.forEach((u, i) => html += `<tr class="border-t border-gray-800/50"><td class="py-2">${i+1}</td><td class="font-semibold text-emerald-300">${esc(u.displayname)}</td><td>${u.level}</td><td>${u.wins}</td></tr>`);
+                let html = '<table class="w-full text-xs"><thead><tr class="text-gray-400 text-left border-b border-slate-800"><th class="pb-2">#</th><th class="pb-2">ชื่อ</th><th class="pb-2">เลเวล</th><th class="pb-2">ชนะ</th></tr></thead><tbody>';
+                res.list.forEach((u, i) => html += `<tr class="border-t border-slate-800/50"><td class="py-2">${i+1}</td><td class="font-semibold text-amber-300">${esc(u.displayname)}</td><td>${u.level}</td><td>${u.wins}</td></tr>`);
                 html += '</tbody></table>';
                 $('modalBody').innerHTML = html;
             }
