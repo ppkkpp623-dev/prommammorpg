@@ -18,31 +18,31 @@ const RESERVED = ['__proto__', 'constructor', 'prototype'];
 const DEFAULT_ITEMS = {
     potion_s:      { name: 'ยาฟื้นพลัง (เล็ก)', type: 'potion', heal: 50,  price: 20,  level: 1 },
     potion_l:      { name: 'ยาฟื้นพลัง (ใหญ่)', type: 'potion', heal: 150, price: 60,  level: 1 },
-    sword_wood:    { name: 'ดาบไม้',          type: 'weapon', atk: 3,    price: 50,  level: 1 },
-    sword_iron:    { name: 'ดาบเหล็ก',        type: 'weapon', atk: 8,    price: 200, level: 5 },
-    sword_mythril: { name: 'ดาบมิธริล',       type: 'weapon', atk: 18,   price: 800, level: 12 },
-    armor_leather: { name: 'เสื้อหนัง',        type: 'armor',  def: 2,    price: 40,  level: 1 },
-    armor_chain:   { name: 'เกราะโซ่',        type: 'armor',  def: 6,    price: 180, level: 5 },
-    armor_plate:   { name: 'เกราะเหล็กกล้า',  type: 'armor',  def: 14,   price: 700, level: 12 }
+    sword_wood:    { name: 'ไม้บรรทัดเหล็ก',    type: 'weapon', atk: 4,    price: 50,  level: 1 },
+    sword_iron:    { name: 'ดาบไม้พลองลูกเสือ', type: 'weapon', atk: 9,    price: 200, level: 5 },
+    sword_mythril: { name: 'ดาบแห่งเกียรติยศ',   type: 'weapon', atk: 19,   price: 800, level: 12 },
+    armor_leather: { name: 'เสื้อพละโรงเรียน',  type: 'armor',  def: 2,    price: 40,  level: 1 },
+    armor_chain:   { name: 'เกราะลูกเสือโคร่ง', type: 'armor',  def: 7,    price: 180, level: 5 },
+    armor_plate:   { name: 'เกราะกรรมการนักเรียน',type: 'armor', def: 15,   price: 700, level: 12 }
 };
 
-// เปลี่ยนเป็นธีมผืนป่า
+// แผนที่โรงเรียนพรหมานุสรณ์ พร้อมลิงและหมา
 const AREAS = {
-    forest_edge: { name: 'ป่าชายขอบ', minLevel: 1, monsters: [
-        { name: 'สไลม์ป่า', hp: 30, atk: 8, def: 1, exp: 10, gold: [5, 10] },
-        { name: 'หมาป่าเดียวดาย', hp: 45, atk: 11, def: 2, exp: 15, gold: [8, 14] }
+    gate: { name: 'ประตูโรงเรียน', minLevel: 1, monsters: [
+        { name: '🐶 หมาหน้าโรงเรียน', hp: 30, atk: 8, def: 1, exp: 10, gold: [5, 10] },
+        { name: '🐵 ลิงเจ้าถิ่นซนๆ', hp: 40, atk: 10, def: 2, exp: 14, gold: [8, 12] }
     ]},
-    deep_woods: { name: 'ป่าลึกทึบ', minLevel: 5, monsters: [
-        { name: 'ก็อบลินนักรบ', hp: 85, atk: 20, def: 5, exp: 35, gold: [18, 30] },
-        { name: 'ต้นไม้ปีศาจ', hp: 100, atk: 18, def: 8, exp: 40, gold: [20, 35] }
+    canteen: { name: 'โรงอาหาร', minLevel: 5, monsters: [
+        { name: '🐵 ลิงแย่งข้าวปุ้น', hp: 80, atk: 21, def: 5, exp: 35, gold: [18, 30] },
+        { name: '🐀 หนูท่อโรงอาหาร', hp: 70, atk: 24, def: 4, exp: 38, gold: [20, 32] }
     ]},
-    ancient_forest: { name: 'ป่าโบราณ', minLevel: 10, monsters: [
-        { name: 'ออร์คล่าเนื้อ', hp: 180, atk: 35, def: 12, exp: 100, gold: [55, 90] },
-        { name: 'ภูตพฤกษา', hp: 150, atk: 40, def: 10, exp: 110, gold: [60, 100] }
+    field: { name: 'สนามฟุตบอล', minLevel: 10, monsters: [
+        { name: '🐶 หมาไล่กัดบอล', hp: 170, atk: 36, def: 12, exp: 100, gold: [55, 90] },
+        { name: '🐵 ราชาลิงกระโดดสูง', hp: 160, atk: 38, def: 10, exp: 105, gold: [60, 95] }
     ]},
-    dragon_lair: { name: 'หุบเขามังกรพงไพร', minLevel: 18, monsters: [
-        { name: 'ราชสีห์เพลิง', hp: 350, atk: 60, def: 20, exp: 250, gold: [140, 220] },
-        { name: 'มังกรพงไพร (บอส)', hp: 800, atk: 80, def: 30, exp: 600, gold: [450, 750] }
+    auditorium: { name: 'อาคารอเนกประสงค์', minLevel: 18, monsters: [
+        { name: '🐒 ฝูงลิงบุกหอประชุม', hp: 340, atk: 58, def: 22, exp: 250, gold: [140, 220] },
+        { name: '👑 จ่าฝูงลิงเผือก (บอส)', hp: 850, atk: 82, def: 32, exp: 650, gold: [500, 800] }
     ]}
 };
 
@@ -184,7 +184,6 @@ app.post('/api/login', (req, res) => {
 app.get('/api/me', auth, (req, res) => res.json({ success: true, user: publicUser(req.user) }));
 app.get('/api/game-data', (req, res) => res.json({ success: true, items: db.items, areas: AREAS }));
 
-// ระบบต่อสู้กับมอนสเตอร์บนป่า
 app.post('/api/battle', auth, (req, res) => {
     const user = req.user;
     const area = getArea(req.body.area);
@@ -195,16 +194,16 @@ app.post('/api/battle', auth, (req, res) => {
     const base = area.monsters[rand(0, area.monsters.length - 1)];
     const mon = { name: base.name, hp: base.hp, atk: base.atk, def: base.def };
     const { atk, def } = getStats(user);
-    const log = [`⚔️ เผชิญหน้ากับ ${mon.name} (HP ${mon.hp})!`];
+    const log = [`🏫 เผชิญหน้ากับ ${mon.name} ที่พรหมานุสรณ์! (HP ${mon.hp})!`];
 
-    let mult = skill === 'fireball' ? 2.3 : (skill === 'heavy' ? 1.5 : 1);
-    log.push(`คุณใช้ ${skill === 'fireball' ? '🔮 ลูกไฟเวทมนตร์' : (skill === 'heavy' ? '🗡️ ฟันหนัก' : '⚔️ โจมตีปกติ')}!`);
+    let mult = skill === 'fireball' ? 2.4 : (skill === 'heavy' ? 1.6 : 1);
+    log.push(`คุณใช้ ${skill === 'fireball' ? '🔮 เวทมนตร์ลูกไฟ' : (skill === 'heavy' ? '🗡️ ฟันหนัก' : '⚔️ โจมตีปกติ')}!`);
 
     for (let r = 1; r <= 25 && user.hp > 0 && mon.hp > 0; r++) {
         let dmg = Math.max(1, Math.floor((atk * mult) - mon.def + rand(-2, 3)));
         mon.hp = Math.max(0, mon.hp - dmg);
         log.push(`โจมตีสร้าง ${dmg} ดาเมจ → ${mon.name} เหลือ ${mon.hp} HP`);
-        mult = 1; // รอบถัดไปปกติ
+        mult = 1;
         if (mon.hp <= 0) break;
 
         let mdmg = Math.max(1, mon.atk - def + rand(-2, 3));
@@ -230,7 +229,7 @@ app.post('/api/battle', auth, (req, res) => {
     } else {
         user.hp = 1;
         user.losses++;
-        log.push(`💀 พ่ายแพ้หนีรอดมาได้...`);
+        log.push(`💀 พ่ายแพ้ สภาพพกช้ำ...`);
         result = 'lose';
     }
     saveDB();
@@ -241,7 +240,7 @@ app.post('/api/rest', auth, (req, res) => {
     const user = req.user;
     user.hp = user.maxHp;
     saveDB();
-    res.json({ success: true, message: 'พักฟื้น HP เต็มแล้ว', user: publicUser(user) });
+    res.json({ success: true, message: 'พักผ่อนที่ห้องพยาบาล HP เต็มแล้ว', user: publicUser(user) });
 });
 
 app.get('/game', (req, res) => res.sendFile(path.join(__dirname, 'public', 'game.html')));
