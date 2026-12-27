@@ -1,63 +1,96 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PROMMAMMORPG | แอดมิน</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prommamma RPG - แอดมิน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="admin-page">
-  <div class="stars"></div>
-  <header class="topbar glass static">
-    <div class="logo small">PROMMA<span>MMORPG</span> <em class="tag">แอดมิน</em></div>
-    <div class="top-actions">
-      <a class="btn small" href="/game">🎮 กลับเข้าเกม</a>
-      <button class="btn small ghost" id="logoutBtn">ออกจากระบบ</button>
+<body class="bg-gray-950 text-white min-h-screen p-4">
+    <div class="max-w-5xl mx-auto space-y-4">
+        <header class="flex justify-between items-center bg-gray-900 border border-gray-800 rounded-2xl p-4">
+            <h1 class="text-xl font-bold">แผงควบคุมแอดมิน</h1>
+            <a href="/game" class="px-3 py-2 bg-gray-800 rounded-lg text-sm">กลับเข้าเกม</a>
+        </header>
+        <div id="msg" class="text-sm"></div>
+        <div id="content" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 overflow-x-auto">กำลังโหลด...</div>
     </div>
-  </header>
 
-  <main class="admin-wrap">
-    <section class="glass panel-card">
-      <h2 id="formTitle">➕ สร้างไอเทมใหม่</h2>
-      <form id="itemForm" class="form two-col">
-        <input type="hidden" name="id">
-        <label>ชื่อไอเทม<input name="name" maxlength="40" required></label>
-        <label>หมวดหมู่<input name="category" list="cats" maxlength="20" value="โรงเรียน"></label>
-        <datalist id="cats">
-          <option>โรงเรียน</option><option>เครื่องเขียน</option><option>กีฬา</option><option>แฟชั่น</option>
-          <option>สัตว์เลี้ยง</option><option>รางวัล</option><option>พิเศษ</option>
-        </datalist>
-        <label>ราคา (เหรียญ)<input name="price" type="number" min="0" max="10000000" required></label>
-        <label>จำนวนในคลัง (-1 = ไม่จำกัด)<input name="stock" type="number" min="-1" value="-1"></label>
-        <label>อีโมจิ (ใช้แทนเมื่อไม่มีรูป)<input name="emoji" maxlength="8" value="🎁"></label>
-        <label>รูปไอเทม (PNG/JPG/GIF/WebP ไม่เกิน 2MB)
-          <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
-        <label class="full">คำอธิบาย<textarea name="description" maxlength="200" rows="2"></textarea></label>
-        <div class="full form-foot">
-          <div id="preview"></div>
-          <div class="actions">
-            <button class="btn ghost hidden" type="button" id="cancelEdit">ยกเลิกการแก้ไข</button>
-            <button class="btn primary" type="submit">💾 บันทึกไอเทม</button>
-          </div>
-        </div>
-      </form>
-    </section>
+    <script>
+        const TOKEN_KEY = 'pm_token';
+        if (!localStorage.getItem(TOKEN_KEY)) location.replace('/');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    <section class="glass panel-card">
-      <h2>📦 ไอเทมทั้งหมด</h2>
-      <div class="table-wrap"><table id="itemsTable"></table></div>
-    </section>
+        async function api(url, body) {
+            const opt = { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + localStorage.getItem(TOKEN_KEY) } };
+            if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+            try {
+                const res = await fetch(url, opt);
+                const data = await res.json().catch(() => ({ success: false, message: 'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ' }));
+                if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); location.replace('/'); }
+                return data;
+            } catch {
+                return { success: false, message: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' };
+            }
+        }
 
-    <section class="glass panel-card">
-      <h2>👥 ผู้เล่นทั้งหมด</h2>
-      <div class="table-wrap"><table id="usersTable"></table></div>
-    </section>
-  </main>
+        function showMsg(text, ok) {
+            const el = document.getElementById('msg');
+            el.textContent = text;
+            el.className = 'text-sm ' + (ok ? 'text-green-400' : 'text-red-400');
+        }
 
-  <script src="/js/common.js"></script>
-  <script src="/js/admin.js"></script>
+        async function doAction(url, body) {
+            const data = await api(url, body);
+            showMsg(data.message || '', data.success);
+            if (data.success) loadUsers();
+        }
+
+        function giveGold(u) {
+            const amount = prompt(`เพิ่ม/ลดทองให้ ${u} (ใส่ติดลบเพื่อลด)`, '100');
+            if (amount !== null) doAction('/api/admin/gold', { username: u, amount: Number(amount) });
+        }
+        function toggleBan(u) { if (confirm(`ยืนยันแบน/ปลดแบน ${u}?`)) doAction('/api/admin/ban', { username: u }); }
+        function resetPass(u) {
+            const p = prompt(`ตั้งรหัสผ่านใหม่ให้ ${u} (6 ตัวขึ้นไป)`);
+            if (p) doAction('/api/admin/reset-password', { username: u, newPassword: p });
+        }
+        function deleteUser(u) { if (confirm(`ลบบัญชี ${u} ถาวร? ย้อนกลับไม่ได้`)) doAction('/api/admin/delete', { username: u }); }
+
+        async function loadUsers() {
+            const data = await api('/api/admin/users');
+            const box = document.getElementById('content');
+            if (!data.success) { box.innerHTML = `<p class="text-red-400">${esc(data.message)}</p>`; return; }
+            box.innerHTML = `<div class="mb-3 text-gray-400 text-sm">ผู้เล่นทั้งหมด ${data.users.length} คน</div>
+            <table class="w-full text-sm min-w-[700px]">
+                <thead class="text-gray-400"><tr>
+                    <th class="text-left py-2">ชื่อผู้ใช้</th><th class="text-left">ชื่อในเกม</th><th>เลเวล</th><th>ทอง</th><th>ชนะ/แพ้</th><th>สถานะ</th><th>จัดการ</th>
+                </tr></thead>
+                <tbody>${data.users.map(u => `<tr class="border-t border-gray-800">
+                    <td class="py-2">${esc(u.username)}${u.role === 'admin' ? ' <span class="text-indigo-400">(แอดมิน)</span>' : ''}</td>
+                    <td>${esc(u.displayname)}</td>
+                    <td class="text-center">${u.level}</td>
+                    <td class="text-center text-yellow-400">${u.gold}</td>
+                    <td class="text-center">${u.wins}/${u.losses}</td>
+                    <td class="text-center">${u.banned ? '<span class="text-red-400">ถูกแบน</span>' : '<span class="text-green-400">ปกติ</span>'}</td>
+                    <td class="text-center space-x-1 whitespace-nowrap">
+                        <button onclick="giveGold('${u.username}')" class="px-2 py-1 bg-yellow-600 rounded">ทอง</button>
+                        <button onclick="toggleBan('${u.username}')" class="px-2 py-1 bg-orange-600 rounded">${u.banned ? 'ปลดแบน' : 'แบน'}</button>
+                        <button onclick="resetPass('${u.username}')" class="px-2 py-1 bg-blue-600 rounded">รหัส</button>
+                        <button onclick="deleteUser('${u.username}')" class="px-2 py-1 bg-red-600 rounded">ลบ</button>
+                    </td></tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        (async () => {
+            const me = await api('/api/me');
+            if (!me.success) { document.getElementById('content').innerHTML = `<p class="text-red-400">${esc(me.message)}</p>`; return; }
+            if (!me.user.isAdmin) {
+                document.getElementById('content').innerHTML = '<p class="text-red-400">คุณไม่มีสิทธิ์เข้าหน้านี้</p>';
+                return;
+            }
+            loadUsers();
+        })();
+    </script>
 </body>
 </html>
