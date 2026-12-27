@@ -1,69 +1,252 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>PROMMAMMORPG | โลกพรหมานุสรณ์</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prommamma RPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="game-page">
-  <canvas id="game"></canvas>
+<body class="bg-gray-950 text-white min-h-screen">
+    <div id="loading" class="min-h-screen flex items-center justify-center text-gray-400">กำลังโหลดข้อมูลตัวละคร...</div>
 
-  <header class="topbar glass">
-    <div class="logo small">PROMMA<span>MMORPG</span></div>
-    <div class="top-info">
-      <span class="chip" id="onlineChip">🟢 0 ออนไลน์</span>
-      <span class="chip gold" id="coinChip">🪙 0</span>
-      <span class="chip" id="nameChip"></span>
+    <div id="app" class="hidden max-w-3xl mx-auto p-4 space-y-4">
+        <header class="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-2xl p-4">
+            <div>
+                <div id="pName" class="text-xl font-bold"></div>
+                <div class="text-sm text-gray-400">เลเวล <span id="pLevel"></span> • ทอง <span id="pGold" class="text-yellow-400 font-semibold"></span></div>
+            </div>
+            <div class="flex gap-2">
+                <a id="adminLink" href="/admin" class="hidden px-3 py-2 bg-indigo-600 rounded-lg text-sm">แอดมิน</a>
+                <button onclick="logout()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm">ออกจากระบบ</button>
+            </div>
+        </header>
+
+        <section class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+            <div>
+                <div class="flex justify-between text-sm mb-1"><span>HP</span><span id="hpText"></span></div>
+                <div class="h-3 bg-gray-800 rounded-full overflow-hidden"><div id="hpBar" class="h-full bg-red-500 transition-all"></div></div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1"><span>EXP</span><span id="expText"></span></div>
+                <div class="h-3 bg-gray-800 rounded-full overflow-hidden"><div id="expBar" class="h-full bg-blue-500 transition-all"></div></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+                <div class="bg-gray-800 rounded-lg p-2">พลังโจมตี<br><b id="pAtk"></b></div>
+                <div class="bg-gray-800 rounded-lg p-2">พลังป้องกัน<br><b id="pDef"></b></div>
+                <div class="bg-gray-800 rounded-lg p-2">ชนะ / แพ้<br><b id="pRecord"></b></div>
+                <div class="bg-gray-800 rounded-lg p-2">อาวุธ<br><b id="pWeapon"></b></div>
+                <div class="bg-gray-800 rounded-lg p-2">ชุดเกราะ<br><b id="pArmor"></b></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button id="restBtn" onclick="act('/api/rest')" class="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-sm font-semibold"></button>
+                <button id="dailyBtn" onclick="act('/api/daily')" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 rounded-lg text-sm font-semibold">รับรางวัลรายวัน</button>
+            </div>
+        </section>
+
+        <nav class="grid grid-cols-4 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
+            <button data-tab="adventure" class="tab-btn py-2 rounded-lg text-sm font-semibold">ผจญภัย</button>
+            <button data-tab="shop" class="tab-btn py-2 rounded-lg text-sm font-semibold">ร้านค้า</button>
+            <button data-tab="bag" class="tab-btn py-2 rounded-lg text-sm font-semibold">กระเป๋า</button>
+            <button data-tab="rank" class="tab-btn py-2 rounded-lg text-sm font-semibold">อันดับ</button>
+        </nav>
+
+        <section id="tab-adventure" class="tab-panel space-y-3">
+            <div id="areaList" class="grid sm:grid-cols-2 gap-3"></div>
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                <h3 class="font-bold mb-2">บันทึกการต่อสู้</h3>
+                <div id="battleLog" class="text-sm space-y-1 max-h-72 overflow-y-auto text-gray-300">ยังไม่มีการต่อสู้</div>
+            </div>
+        </section>
+        <section id="tab-shop" class="tab-panel hidden"><div id="shopList" class="grid sm:grid-cols-2 gap-3"></div></section>
+        <section id="tab-bag" class="tab-panel hidden"><div id="bagList" class="space-y-2"></div></section>
+        <section id="tab-rank" class="tab-panel hidden"><div id="rankList" class="bg-gray-900 border border-gray-800 rounded-2xl p-4"></div></section>
     </div>
-    <div class="top-actions">
-      <button class="btn small" id="dailyBtn">🎁 รับรางวัลรายวัน</button>
-      <a class="btn small hidden" id="adminLink" href="/admin">⚙️ แอดมิน</a>
-      <button class="btn small ghost" id="logoutBtn">ออก</button>
-    </div>
-  </header>
 
-  <div class="mini-wrap glass">
-    <canvas id="minimap" width="140" height="200"></canvas>
-    <div id="locationTag">📍 -</div>
-  </div>
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-sm shadow-lg z-50"></div>
 
-  <button id="panelToggle" class="btn primary">🎒 เมนู</button>
-  <aside id="panel" class="glass">
-    <div class="tabs">
-      <button class="tab active" data-tab="shop">🛒 ร้านค้า</button>
-      <button class="tab" data-tab="bag">🎒 กระเป๋า</button>
-      <button class="tab" data-tab="market">🤝 ตลาด</button>
-    </div>
-    <div class="panel-body">
-      <div id="tab-shop" class="tab-pane"></div>
-      <div id="tab-bag" class="tab-pane hidden"></div>
-      <div id="tab-market" class="tab-pane hidden"></div>
-    </div>
-  </aside>
+    <script>
+        const TOKEN_KEY = 'pm_token';
+        let me = null;
+        let gameData = { items: {}, areas: {} };
+        let busy = false;
+        let toastTimer = null;
 
-  <div id="chatBox" class="glass">
-    <div id="chatLog"></div>
-    <form id="chatForm"><input id="chatInput" maxlength="120" placeholder="กด Enter เพื่อพิมพ์แชท..." autocomplete="off"></form>
-  </div>
-  <div id="help">⌨️ WASD หรือลูกศรเพื่อเดิน • 👆 คลิกหรือแตะแผนที่เพื่อเดินไปตรงนั้น</div>
+        if (!localStorage.getItem(TOKEN_KEY)) location.replace('/');
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/common.js"></script>
-  <script src="/js/map-data.js"></script>
-  <script src="/js/game.js"></script>
-  <script><script>
-    // ตรวจสอบว่ามีข้อมูลผู้ใช้ในเครื่องไหม ถ้าไม่มีเด้งกลับหน้าแรกทันที
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser) {
-        window.location.href = '/';
-    } else {
-        console.log('เข้าสู่ระบบในนาม:', currentUser.username);
-        // คุณสามารถเอาตัวแปร currentUser.username หรือ currentUser.coins ไปแสดงผลในเกมได้เลยครับ
-    }
-</script></script>
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function toast(text, ok = true) {
+            const el = $('toast');
+            el.textContent = text;
+            el.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-sm shadow-lg z-50 ' + (ok ? 'bg-green-600' : 'bg-red-600');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+
+        async function api(url, body) {
+            const opt = { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + localStorage.getItem(TOKEN_KEY) } };
+            if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+            try {
+                const res = await fetch(url, opt);
+                const data = await res.json().catch(() => ({ success: false, message: 'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ' }));
+                // เด้งออกเฉพาะตอน token ใช้ไม่ได้จริง ๆ เท่านั้น
+                if (res.status === 401 || (res.status === 403 && data.banned)) {
+                    if (data.banned) alert(data.message);
+                    localStorage.removeItem(TOKEN_KEY);
+                    location.replace('/');
+                }
+                return data;
+            } catch {
+                return { success: false, message: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง' };
+            }
+        }
+
+        async function act(url, body = {}) {
+            if (busy) return null;
+            busy = true;
+            const data = await api(url, body);
+            busy = false;
+            if (data.user) { me = data.user; render(); }
+            if (data.message) toast(data.message, data.success);
+            return data;
+        }
+
+        function itemName(id) { return gameData.items[id] ? gameData.items[id].name : '-'; }
+        function itemDesc(it) {
+            if (it.type === 'potion') return `ฟื้นฟู HP ${it.heal}`;
+            if (it.type === 'weapon') return `โจมตี +${it.atk}`;
+            return `ป้องกัน +${it.def}`;
+        }
+
+        function render() {
+            $('pName').textContent = me.displayname;
+            $('pLevel').textContent = me.level;
+            $('pGold').textContent = me.gold.toLocaleString();
+            $('hpText').textContent = `${me.hp} / ${me.maxHp}`;
+            $('hpBar').style.width = (me.hp / me.maxHp * 100) + '%';
+            $('expText').textContent = `${me.exp} / ${me.expToNext}`;
+            $('expBar').style.width = (me.exp / me.expToNext * 100) + '%';
+            $('pAtk').textContent = me.atk;
+            $('pDef').textContent = me.def;
+            $('pRecord').textContent = `${me.wins} / ${me.losses}`;
+            $('pWeapon').textContent = itemName(me.equipment.weapon);
+            $('pArmor').textContent = itemName(me.equipment.armor);
+            $('restBtn').textContent = `พักฟื้น (${me.restCost} ทอง)`;
+            $('dailyBtn').disabled = !me.dailyReady;
+            $('dailyBtn').classList.toggle('opacity-40', !me.dailyReady);
+            $('adminLink').classList.toggle('hidden', !me.isAdmin);
+            renderAreas();
+            renderShop();
+            renderBag();
+        }
+
+        function renderAreas() {
+            $('areaList').innerHTML = Object.entries(gameData.areas).map(([id, a]) => {
+                const locked = me.level < a.minLevel;
+                return `<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                    <div class="font-bold">${esc(a.name)}</div>
+                    <div class="text-xs text-gray-400 mb-3">เลเวลขั้นต่ำ ${a.minLevel} • ${a.monsters.map(m => esc(m.name)).join(', ')}</div>
+                    <button ${locked ? 'disabled' : ''} onclick="fight('${id}')" class="w-full py-2 rounded-lg font-semibold ${locked ? 'bg-gray-700 text-gray-500' : 'bg-red-600 hover:bg-red-500'}">${locked ? 'ล็อกอยู่' : 'ออกล่า'}</button>
+                </div>`;
+            }).join('');
+        }
+
+        async function fight(area) {
+            const data = await act('/api/battle', { area });
+            if (data && data.log) {
+                const color = { win: 'text-green-400', lose: 'text-red-400', draw: 'text-yellow-400' }[data.result];
+                $('battleLog').innerHTML = data.log.map((line, i) =>
+                    `<div class="${i === data.log.length - 1 ? color + ' font-semibold' : ''}">${esc(line)}</div>`).join('');
+            }
+        }
+
+        function renderShop() {
+            $('shopList').innerHTML = Object.entries(gameData.items).map(([id, it]) => {
+                const locked = me.level < (it.level || 1);
+                return `<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                    <div class="font-bold">${esc(it.name)}</div>
+                    <div class="text-xs text-gray-400 mb-1">${itemDesc(it)}${it.level ? ' • ต้องเลเวล ' + it.level : ''}</div>
+                    <div class="text-yellow-400 text-sm mb-3">${it.price} ทอง</div>
+                    <button ${locked ? 'disabled' : ''} onclick="act('/api/shop/buy', { itemId: '${id}', qty: 1 })" class="w-full py-2 rounded-lg font-semibold ${locked ? 'bg-gray-700 text-gray-500' : 'bg-purple-600 hover:bg-purple-500'}">${locked ? 'เลเวลไม่ถึง' : 'ซื้อ'}</button>
+                </div>`;
+            }).join('');
+        }
+
+        function renderBag() {
+            let html = '<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-2"><div class="font-bold">กำลังสวมใส่</div>';
+            for (const slot of ['weapon', 'armor']) {
+                const id = me.equipment[slot];
+                html += `<div class="flex justify-between items-center text-sm">
+                    <span>${slot === 'weapon' ? 'อาวุธ' : 'ชุดเกราะ'}: ${esc(itemName(id))}</span>
+                    ${id ? `<button onclick="act('/api/item/unequip', { slot: '${slot}' })" class="px-3 py-1 bg-gray-700 rounded-lg">ถอด</button>` : ''}
+                </div>`;
+            }
+            html += '</div>';
+
+            const entries = Object.entries(me.inventory).filter(([id, n]) => n > 0 && gameData.items[id]);
+            if (entries.length === 0) {
+                html += '<div class="text-gray-400 text-center p-6">กระเป๋าว่างเปล่า</div>';
+            } else {
+                html += entries.map(([id, n]) => {
+                    const it = gameData.items[id];
+                    const mainBtn = it.type === 'potion'
+                        ? `<button onclick="act('/api/item/use', { itemId: '${id}' })" class="px-3 py-1 bg-green-600 rounded-lg">ใช้</button>`
+                        : `<button onclick="act('/api/item/equip', { itemId: '${id}' })" class="px-3 py-1 bg-indigo-600 rounded-lg">สวมใส่</button>`;
+                    return `<div class="bg-gray-900 border border-gray-800 rounded-xl p-3 flex justify-between items-center text-sm">
+                        <div><b>${esc(it.name)}</b> x${n}<div class="text-xs text-gray-400">${itemDesc(it)}</div></div>
+                        <div class="flex gap-2">${mainBtn}
+                            <button onclick="act('/api/item/sell', { itemId: '${id}' })" class="px-3 py-1 bg-gray-700 rounded-lg">ขาย ${Math.floor(it.price / 2)}</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            $('bagList').innerHTML = html;
+        }
+
+        async function loadRank() {
+            $('rankList').innerHTML = '<div class="text-gray-400">กำลังโหลด...</div>';
+            const data = await api('/api/leaderboard');
+            if (!data.success) { $('rankList').innerHTML = `<div class="text-red-400">${esc(data.message)}</div>`; return; }
+            $('rankList').innerHTML = `<table class="w-full text-sm">
+                <thead class="text-gray-400"><tr><th class="text-left py-1">#</th><th class="text-left">ชื่อ</th><th>เลเวล</th><th>ชนะ</th></tr></thead>
+                <tbody>${data.list.map((u, i) => `<tr class="border-t border-gray-800">
+                    <td class="py-2">${i + 1}</td><td>${esc(u.displayname)}</td>
+                    <td class="text-center">${u.level}</td><td class="text-center">${u.wins}</td></tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.toggle('bg-purple-600', b.dataset.tab === tab);
+                b.classList.toggle('text-gray-400', b.dataset.tab !== tab);
+            });
+            if (tab === 'rank') loadRank();
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+        function logout() {
+            localStorage.removeItem(TOKEN_KEY);
+            location.replace('/');
+        }
+
+        async function init() {
+            const [meRes, gd] = await Promise.all([api('/api/me'), api('/api/game-data')]);
+            if (!meRes.success || !gd.success) {
+                $('loading').innerHTML = `<div class="text-center space-y-3">
+                    <p>${esc((meRes.success ? gd : meRes).message || 'โหลดข้อมูลไม่สำเร็จ')}</p>
+                    <button onclick="location.reload()" class="px-4 py-2 bg-purple-600 rounded-lg">ลองใหม่</button></div>`;
+                return;
+            }
+            me = meRes.user;
+            gameData = gd;
+            $('loading').classList.add('hidden');
+            $('app').classList.remove('hidden');
+            showTab('adventure');
+            render();
+        }
+        init();
+    </script>
 </body>
 </html>
