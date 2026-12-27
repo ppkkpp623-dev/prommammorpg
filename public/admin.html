@@ -12,14 +12,68 @@
             <h1 class="text-xl font-bold">แผงควบคุมแอดมิน</h1>
             <a href="/game" class="px-3 py-2 bg-gray-800 rounded-lg text-sm">กลับเข้าเกม</a>
         </header>
-        <div id="msg" class="text-sm"></div>
-        <div id="content" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 overflow-x-auto">กำลังโหลด...</div>
+
+        <nav id="nav" class="hidden grid grid-cols-3 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
+            <button data-tab="players" class="tab-btn py-2 rounded-lg text-sm font-semibold">ผู้เล่น</button>
+            <button data-tab="items" class="tab-btn py-2 rounded-lg text-sm font-semibold">ไอเทม / ร้านค้า</button>
+            <button data-tab="market" class="tab-btn py-2 rounded-lg text-sm font-semibold">ตลาดกลาง</button>
+        </nav>
+
+        <div id="msg" class="text-sm min-h-[1.25rem]"></div>
+
+        <section id="tab-players" class="tab-panel">
+            <div id="playersBox" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 overflow-x-auto">กำลังโหลด...</div>
+        </section>
+
+        <section id="tab-items" class="tab-panel hidden space-y-4">
+            <form id="itemForm" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 grid sm:grid-cols-2 gap-3">
+                <h2 id="formTitle" class="sm:col-span-2 font-bold">สร้างไอเทมใหม่</h2>
+                <label class="text-sm">ชื่อไอเทม (ไม่เกิน 30 ตัว)
+                    <input id="fName" maxlength="30" required class="mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                </label>
+                <label class="text-sm">ประเภท
+                    <select id="fType" class="mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                        <option value="potion">ยา (ฟื้นฟู HP)</option>
+                        <option value="weapon">อาวุธ (เพิ่มพลังโจมตี)</option>
+                        <option value="armor">ชุดเกราะ (เพิ่มพลังป้องกัน)</option>
+                    </select>
+                </label>
+                <label class="text-sm"><span id="fPowerLabel">ฟื้นฟู HP</span>
+                    <input id="fPower" type="number" min="1" required class="mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                </label>
+                <label class="text-sm">ราคาในร้าน (ทอง)
+                    <input id="fPrice" type="number" min="1" required class="mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                </label>
+                <label class="text-sm">เลเวลขั้นต่ำที่ซื้อ/สวมใส่ได้
+                    <input id="fLevel" type="number" min="1" value="1" required class="mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                </label>
+                <label class="text-sm flex items-center gap-2 mt-6">
+                    <input id="fInShop" type="checkbox" checked class="w-4 h-4"> วางขายในร้านค้า
+                </label>
+                <div class="sm:col-span-2 flex gap-2">
+                    <button type="submit" class="px-4 py-2 bg-purple-600 rounded-lg font-semibold">บันทึก</button>
+                    <button type="button" onclick="resetForm()" class="px-4 py-2 bg-gray-700 rounded-lg">ล้างฟอร์ม / สร้างใหม่</button>
+                </div>
+            </form>
+            <div id="itemsBox" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 overflow-x-auto">กำลังโหลด...</div>
+        </section>
+
+        <section id="tab-market" class="tab-panel hidden">
+            <div id="marketBox" class="bg-gray-900 border border-gray-800 rounded-2xl p-4 overflow-x-auto">กำลังโหลด...</div>
+        </section>
     </div>
 
     <script>
         const TOKEN_KEY = 'pm_token';
         if (!localStorage.getItem(TOKEN_KEY)) location.replace('/');
+
+        const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const TYPE_NAME = { potion: 'ยา', weapon: 'อาวุธ', armor: 'ชุดเกราะ' };
+        const STAT_OF = { potion: 'heal', weapon: 'atk', armor: 'def' };
+        const POWER_LABEL = { potion: 'ฟื้นฟู HP', weapon: 'พลังโจมตี (+)', armor: 'พลังป้องกัน (+)' };
+        let items = {};
+        let editingId = null;
 
         async function api(url, body) {
             const opt = { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + localStorage.getItem(TOKEN_KEY) } };
@@ -35,31 +89,44 @@
         }
 
         function showMsg(text, ok) {
-            const el = document.getElementById('msg');
-            el.textContent = text;
-            el.className = 'text-sm ' + (ok ? 'text-green-400' : 'text-red-400');
+            $('msg').textContent = text;
+            $('msg').className = 'text-sm min-h-[1.25rem] ' + (ok ? 'text-green-400' : 'text-red-400');
         }
 
-        async function doAction(url, body) {
+        async function doAction(url, body, reload) {
             const data = await api(url, body);
             showMsg(data.message || '', data.success);
-            if (data.success) loadUsers();
+            if (data.success && reload) reload();
+            return data;
         }
 
+        function showTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.toggle('bg-purple-600', b.dataset.tab === tab);
+                b.classList.toggle('text-gray-400', b.dataset.tab !== tab);
+            });
+            if (tab === 'players') loadUsers();
+            if (tab === 'items') loadItems();
+            if (tab === 'market') loadMarket();
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+        // ===== ผู้เล่น =====
         function giveGold(u) {
             const amount = prompt(`เพิ่ม/ลดทองให้ ${u} (ใส่ติดลบเพื่อลด)`, '100');
-            if (amount !== null) doAction('/api/admin/gold', { username: u, amount: Number(amount) });
+            if (amount !== null) doAction('/api/admin/gold', { username: u, amount: Number(amount) }, loadUsers);
         }
-        function toggleBan(u) { if (confirm(`ยืนยันแบน/ปลดแบน ${u}?`)) doAction('/api/admin/ban', { username: u }); }
+        function toggleBan(u) { if (confirm(`ยืนยันแบน/ปลดแบน ${u}?`)) doAction('/api/admin/ban', { username: u }, loadUsers); }
         function resetPass(u) {
             const p = prompt(`ตั้งรหัสผ่านใหม่ให้ ${u} (6 ตัวขึ้นไป)`);
-            if (p) doAction('/api/admin/reset-password', { username: u, newPassword: p });
+            if (p) doAction('/api/admin/reset-password', { username: u, newPassword: p }, loadUsers);
         }
-        function deleteUser(u) { if (confirm(`ลบบัญชี ${u} ถาวร? ย้อนกลับไม่ได้`)) doAction('/api/admin/delete', { username: u }); }
+        function deleteUser(u) { if (confirm(`ลบบัญชี ${u} ถาวร? ย้อนกลับไม่ได้`)) doAction('/api/admin/delete', { username: u }, loadUsers); }
 
         async function loadUsers() {
             const data = await api('/api/admin/users');
-            const box = document.getElementById('content');
+            const box = $('playersBox');
             if (!data.success) { box.innerHTML = `<p class="text-red-400">${esc(data.message)}</p>`; return; }
             box.innerHTML = `<div class="mb-3 text-gray-400 text-sm">ผู้เล่นทั้งหมด ${data.users.length} คน</div>
             <table class="w-full text-sm min-w-[700px]">
@@ -82,14 +149,120 @@
             </table>`;
         }
 
+        // ===== ไอเทม =====
+        function updatePowerLabel() { $('fPowerLabel').textContent = POWER_LABEL[$('fType').value]; }
+        $('fType').addEventListener('change', updatePowerLabel);
+
+        function resetForm() {
+            editingId = null;
+            $('itemForm').reset();
+            $('fType').disabled = false;
+            $('fLevel').value = 1;
+            $('fInShop').checked = true;
+            $('formTitle').textContent = 'สร้างไอเทมใหม่';
+            updatePowerLabel();
+        }
+
+        function editItem(id) {
+            const it = items[id];
+            if (!it) return;
+            editingId = id;
+            $('fName').value = it.name;
+            $('fType').value = it.type;
+            $('fType').disabled = true; // เปลี่ยนประเภทของไอเทมเดิมไม่ได้
+            $('fPower').value = it[STAT_OF[it.type]] || 1;
+            $('fPrice').value = it.price;
+            $('fLevel').value = it.level || 1;
+            $('fInShop').checked = it.inShop !== false;
+            $('formTitle').textContent = 'แก้ไข: ' + it.name;
+            updatePowerLabel();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        $('itemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = await doAction('/api/admin/item/save', {
+                id: editingId,
+                name: $('fName').value.trim(),
+                type: $('fType').value,
+                power: Number($('fPower').value),
+                price: Number($('fPrice').value),
+                level: Number($('fLevel').value),
+                inShop: $('fInShop').checked
+            }, loadItems);
+            if (data.success) resetForm();
+        });
+
+        function toggleShop(id) { doAction('/api/admin/item/toggle-shop', { id }, loadItems); }
+
+        function giveItem(id) {
+            const u = prompt(`มอบ "${items[id].name}" ให้ผู้เล่นคนไหน? (ใส่ชื่อผู้ใช้)`);
+            if (!u) return;
+            const q = prompt('จำนวนกี่ชิ้น? (1-999)', '1');
+            if (q === null) return;
+            doAction('/api/admin/item/give', { username: u.trim(), itemId: id, qty: Number(q) });
+        }
+
+        async function loadItems() {
+            const data = await api('/api/game-data');
+            const box = $('itemsBox');
+            if (!data.success) { box.innerHTML = `<p class="text-red-400">${esc(data.message)}</p>`; return; }
+            items = data.items;
+            const rows = Object.entries(items).sort((a, b) => a[1].type.localeCompare(b[1].type) || a[1].price - b[1].price);
+            box.innerHTML = `<div class="mb-3 text-gray-400 text-sm">ไอเทมทั้งหมด ${rows.length} ชิ้น • ไอเทมลบไม่ได้ (กันกระเป๋าผู้เล่นพัง) ให้ใช้ "ซ่อน" แทน</div>
+            <table class="w-full text-sm min-w-[700px]">
+                <thead class="text-gray-400"><tr>
+                    <th class="text-left py-2">ชื่อ</th><th>ประเภท</th><th>ค่าพลัง</th><th>ราคา</th><th>เลเวล</th><th>ในร้าน</th><th>จัดการ</th>
+                </tr></thead>
+                <tbody>${rows.map(([id, it]) => `<tr class="border-t border-gray-800">
+                    <td class="py-2">${esc(it.name)}</td>
+                    <td class="text-center">${TYPE_NAME[it.type] || '-'}</td>
+                    <td class="text-center">${it[STAT_OF[it.type]] ?? '-'}</td>
+                    <td class="text-center text-yellow-400">${it.price}</td>
+                    <td class="text-center">${it.level || 1}</td>
+                    <td class="text-center">${it.inShop !== false ? '<span class="text-green-400">วางขาย</span>' : '<span class="text-gray-500">ซ่อน</span>'}</td>
+                    <td class="text-center space-x-1 whitespace-nowrap">
+                        <button onclick="editItem('${id}')" class="px-2 py-1 bg-blue-600 rounded">แก้ไข</button>
+                        <button onclick="toggleShop('${id}')" class="px-2 py-1 bg-orange-600 rounded">${it.inShop !== false ? 'ซ่อน' : 'วางขาย'}</button>
+                        <button onclick="giveItem('${id}')" class="px-2 py-1 bg-green-600 rounded">มอบให้</button>
+                    </td></tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        // ===== ตลาดกลาง =====
+        function removeListing(id) {
+            if (confirm('ถอดรายการนี้ออกจากตลาด? (ไอเทมจะคืนให้คนขาย)')) doAction('/api/market/cancel', { listingId: id }, loadMarket);
+        }
+
+        async function loadMarket() {
+            const data = await api('/api/market');
+            const box = $('marketBox');
+            if (!data.success) { box.innerHTML = `<p class="text-red-400">${esc(data.message)}</p>`; return; }
+            if (data.listings.length === 0) { box.innerHTML = '<p class="text-gray-400">ยังไม่มีของวางขายในตลาด</p>'; return; }
+            box.innerHTML = `<div class="mb-3 text-gray-400 text-sm">รายการในตลาด ${data.listings.length} รายการ</div>
+            <table class="w-full text-sm min-w-[600px]">
+                <thead class="text-gray-400"><tr>
+                    <th class="text-left py-2">ไอเทม</th><th>จำนวน</th><th>ราคา/ชิ้น</th><th class="text-left">ผู้ขาย</th><th>ลงขายเมื่อ</th><th>จัดการ</th>
+                </tr></thead>
+                <tbody>${data.listings.map(l => `<tr class="border-t border-gray-800">
+                    <td class="py-2">${esc(l.itemName)}</td>
+                    <td class="text-center">${l.qty}</td>
+                    <td class="text-center text-yellow-400">${l.price}</td>
+                    <td>${esc(l.sellerName)} <span class="text-gray-500">(${esc(l.seller)})</span></td>
+                    <td class="text-center text-gray-400">${new Date(l.createdAt).toLocaleString('th-TH')}</td>
+                    <td class="text-center"><button onclick="removeListing(${l.id})" class="px-2 py-1 bg-red-600 rounded">ถอดออก</button></td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        // ===== เริ่มต้น =====
         (async () => {
             const me = await api('/api/me');
-            if (!me.success) { document.getElementById('content').innerHTML = `<p class="text-red-400">${esc(me.message)}</p>`; return; }
-            if (!me.user.isAdmin) {
-                document.getElementById('content').innerHTML = '<p class="text-red-400">คุณไม่มีสิทธิ์เข้าหน้านี้</p>';
-                return;
-            }
-            loadUsers();
+            if (!me.success) { $('playersBox').innerHTML = `<p class="text-red-400">${esc(me.message)}</p>`; return; }
+            if (!me.user.isAdmin) { $('playersBox').innerHTML = '<p class="text-red-400">คุณไม่มีสิทธิ์เข้าหน้านี้</p>'; return; }
+            $('nav').classList.remove('hidden');
+            updatePowerLabel();
+            showTab('players');
         })();
     </script>
 </body>
