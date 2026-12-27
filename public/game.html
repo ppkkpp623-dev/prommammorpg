@@ -43,11 +43,12 @@
             </div>
         </section>
 
-        <nav class="grid grid-cols-4 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
-            <button data-tab="adventure" class="tab-btn py-2 rounded-lg text-sm font-semibold">ผจญภัย</button>
-            <button data-tab="shop" class="tab-btn py-2 rounded-lg text-sm font-semibold">ร้านค้า</button>
-            <button data-tab="bag" class="tab-btn py-2 rounded-lg text-sm font-semibold">กระเป๋า</button>
-            <button data-tab="rank" class="tab-btn py-2 rounded-lg text-sm font-semibold">อันดับ</button>
+        <nav class="grid grid-cols-5 gap-1 bg-gray-900 p-1 rounded-xl border border-gray-800">
+            <button data-tab="adventure" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ผจญภัย</button>
+            <button data-tab="shop" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ร้านค้า</button>
+            <button data-tab="bag" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">กระเป๋า</button>
+            <button data-tab="market" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">ตลาด</button>
+            <button data-tab="rank" class="tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold">อันดับ</button>
         </nav>
 
         <section id="tab-adventure" class="tab-panel space-y-3">
@@ -59,6 +60,7 @@
         </section>
         <section id="tab-shop" class="tab-panel hidden"><div id="shopList" class="grid sm:grid-cols-2 gap-3"></div></section>
         <section id="tab-bag" class="tab-panel hidden"><div id="bagList" class="space-y-2"></div></section>
+        <section id="tab-market" class="tab-panel hidden"><div id="marketList" class="space-y-2"></div></section>
         <section id="tab-rank" class="tab-panel hidden"><div id="rankList" class="bg-gray-900 border border-gray-800 rounded-2xl p-4"></div></section>
     </div>
 
@@ -67,9 +69,10 @@
     <script>
         const TOKEN_KEY = 'pm_token';
         let me = null;
-        let gameData = { items: {}, areas: {} };
+        let gameData = { items: {}, areas: {}, marketFee: 0.05 };
         let busy = false;
         let toastTimer = null;
+        let currentTab = 'adventure';
 
         if (!localStorage.getItem(TOKEN_KEY)) location.replace('/');
 
@@ -90,7 +93,6 @@
             try {
                 const res = await fetch(url, opt);
                 const data = await res.json().catch(() => ({ success: false, message: 'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ' }));
-                // เด้งออกเฉพาะตอน token ใช้ไม่ได้จริง ๆ เท่านั้น
                 if (res.status === 401 || (res.status === 403 && data.banned)) {
                     if (data.banned) alert(data.message);
                     localStorage.removeItem(TOKEN_KEY);
@@ -114,6 +116,7 @@
 
         function itemName(id) { return gameData.items[id] ? gameData.items[id].name : '-'; }
         function itemDesc(it) {
+            if (!it) return '';
             if (it.type === 'potion') return `ฟื้นฟู HP ${it.heal}`;
             if (it.type === 'weapon') return `โจมตี +${it.atk}`;
             return `ป้องกัน +${it.def}`;
@@ -162,12 +165,16 @@
         }
 
         function renderShop() {
-            $('shopList').innerHTML = Object.entries(gameData.items).map(([id, it]) => {
+            const list = Object.entries(gameData.items)
+                .filter(([, it]) => it.inShop !== false)
+                .sort((a, b) => a[1].price - b[1].price);
+            if (list.length === 0) { $('shopList').innerHTML = '<div class="text-gray-400 p-6">ร้านยังไม่มีสินค้า</div>'; return; }
+            $('shopList').innerHTML = list.map(([id, it]) => {
                 const locked = me.level < (it.level || 1);
                 return `<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
                     <div class="font-bold">${esc(it.name)}</div>
-                    <div class="text-xs text-gray-400 mb-1">${itemDesc(it)}${it.level ? ' • ต้องเลเวล ' + it.level : ''}</div>
-                    <div class="text-yellow-400 text-sm mb-3">${it.price} ทอง</div>
+                    <div class="text-xs text-gray-400 mb-1">${itemDesc(it)} • ต้องเลเวล ${it.level || 1}</div>
+                    <div class="text-yellow-400 text-sm mb-3">${it.price.toLocaleString()} ทอง</div>
                     <button ${locked ? 'disabled' : ''} onclick="act('/api/shop/buy', { itemId: '${id}', qty: 1 })" class="w-full py-2 rounded-lg font-semibold ${locked ? 'bg-gray-700 text-gray-500' : 'bg-purple-600 hover:bg-purple-500'}">${locked ? 'เลเวลไม่ถึง' : 'ซื้อ'}</button>
                 </div>`;
             }).join('');
@@ -193,10 +200,11 @@
                     const mainBtn = it.type === 'potion'
                         ? `<button onclick="act('/api/item/use', { itemId: '${id}' })" class="px-3 py-1 bg-green-600 rounded-lg">ใช้</button>`
                         : `<button onclick="act('/api/item/equip', { itemId: '${id}' })" class="px-3 py-1 bg-indigo-600 rounded-lg">สวมใส่</button>`;
-                    return `<div class="bg-gray-900 border border-gray-800 rounded-xl p-3 flex justify-between items-center text-sm">
+                    return `<div class="bg-gray-900 border border-gray-800 rounded-xl p-3 flex flex-wrap gap-2 justify-between items-center text-sm">
                         <div><b>${esc(it.name)}</b> x${n}<div class="text-xs text-gray-400">${itemDesc(it)}</div></div>
-                        <div class="flex gap-2">${mainBtn}
-                            <button onclick="act('/api/item/sell', { itemId: '${id}' })" class="px-3 py-1 bg-gray-700 rounded-lg">ขาย ${Math.floor(it.price / 2)}</button>
+                        <div class="flex flex-wrap gap-2">${mainBtn}
+                            <button onclick="listItem('${id}', ${n})" class="px-3 py-1 bg-amber-600 rounded-lg">ลงตลาด</button>
+                            <button onclick="act('/api/item/sell', { itemId: '${id}' })" class="px-3 py-1 bg-gray-700 rounded-lg">ขายร้าน ${Math.floor(it.price / 2)}</button>
                         </div>
                     </div>`;
                 }).join('');
@@ -204,6 +212,67 @@
             $('bagList').innerHTML = html;
         }
 
+        // ===== ตลาดกลาง =====
+        async function listItem(id, have) {
+            const it = gameData.items[id];
+            let qty = 1;
+            if (have > 1) {
+                const q = prompt(`ลงขาย "${it.name}" กี่ชิ้น? (มี ${have} ชิ้น)`, '1');
+                if (q === null) return;
+                qty = Number(q);
+            }
+            const fee = Math.round(gameData.marketFee * 100);
+            const p = prompt(`ตั้งราคาต่อชิ้น (ทอง)\nราคาร้าน ${it.price} • ขายให้ร้านได้ ${Math.floor(it.price / 2)}\nตลาดหักค่าธรรมเนียม ${fee}% ตอนขายได้`, String(it.price));
+            if (p === null) return;
+            await act('/api/market/list', { itemId: id, qty, price: Number(p) });
+        }
+
+        async function loadMarket() {
+            const box = $('marketList');
+            box.innerHTML = '<div class="text-gray-400 p-4">กำลังโหลด...</div>';
+            const data = await api('/api/market');
+            if (!data.success) { box.innerHTML = `<div class="text-red-400 p-4">${esc(data.message)}</div>`; return; }
+            const head = `<div class="bg-gray-900 border border-gray-800 rounded-2xl p-3 text-xs text-gray-400">
+                ซื้อขายไอเทมกับผู้เล่นคนอื่น • ลงขายได้จากแท็บกระเป๋า • คนขายเสียค่าธรรมเนียม ${Math.round(data.fee * 100)}% • ลงขายพร้อมกันได้ ${data.maxListings} รายการ
+                <button onclick="loadMarket()" class="ml-2 px-2 py-1 bg-gray-800 rounded text-white">รีเฟรช</button></div>`;
+            if (data.listings.length === 0) {
+                box.innerHTML = head + '<div class="text-gray-400 text-center p-6">ยังไม่มีของวางขาย</div>';
+                return;
+            }
+            box.innerHTML = head + data.listings.map(l => {
+                const it = gameData.items[l.itemId];
+                const btn = l.mine
+                    ? `<button onclick="cancelListing(${l.id})" class="px-3 py-1 bg-gray-700 rounded-lg">ยกเลิกขาย</button>`
+                    : `<button onclick="buyListing(${l.id}, ${l.qty}, ${l.price})" class="px-3 py-1 bg-purple-600 rounded-lg">ซื้อ</button>`;
+                return `<div class="bg-gray-900 border ${l.mine ? 'border-amber-600' : 'border-gray-800'} rounded-xl p-3 flex flex-wrap gap-2 justify-between items-center text-sm">
+                    <div>
+                        <b>${esc(l.itemName)}</b> x${l.qty} ${l.mine ? '<span class="text-amber-400 text-xs">(ของคุณ)</span>' : ''}
+                        <div class="text-xs text-gray-400">${itemDesc(it)} • ผู้ขาย: ${esc(l.sellerName)}</div>
+                        <div class="text-yellow-400">${l.price.toLocaleString()} ทอง / ชิ้น</div>
+                    </div>
+                    ${btn}
+                </div>`;
+            }).join('');
+        }
+
+        async function buyListing(id, max, price) {
+            let qty = 1;
+            if (max > 1) {
+                const q = prompt(`ซื้อกี่ชิ้น? (มี ${max} ชิ้น, ชิ้นละ ${price} ทอง)`, '1');
+                if (q === null) return;
+                qty = Number(q);
+            } else if (!confirm(`ซื้อในราคา ${price} ทอง?`)) return;
+            const d = await act('/api/market/buy', { listingId: id, qty });
+            if (d) loadMarket();
+        }
+
+        async function cancelListing(id) {
+            if (!confirm('ยกเลิกการขายรายการนี้?')) return;
+            const d = await act('/api/market/cancel', { listingId: id });
+            if (d) loadMarket();
+        }
+
+        // ===== อันดับ =====
         async function loadRank() {
             $('rankList').innerHTML = '<div class="text-gray-400">กำลังโหลด...</div>';
             const data = await api('/api/leaderboard');
@@ -216,12 +285,20 @@
             </table>`;
         }
 
-        function showTab(tab) {
+        async function refreshGameData() {
+            const gd = await api('/api/game-data');
+            if (gd.success) { gameData = gd; render(); }
+        }
+
+        async function showTab(tab) {
+            currentTab = tab;
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
             document.querySelectorAll('.tab-btn').forEach(b => {
                 b.classList.toggle('bg-purple-600', b.dataset.tab === tab);
                 b.classList.toggle('text-gray-400', b.dataset.tab !== tab);
             });
+            if (tab === 'shop' || tab === 'bag' || tab === 'market') await refreshGameData();
+            if (tab === 'market') loadMarket();
             if (tab === 'rank') loadRank();
         }
         document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -243,8 +320,8 @@
             gameData = gd;
             $('loading').classList.add('hidden');
             $('app').classList.remove('hidden');
-            showTab('adventure');
             render();
+            showTab('adventure');
         }
         init();
     </script>
